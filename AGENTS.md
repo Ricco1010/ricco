@@ -1,6 +1,6 @@
 # ricco
 
-A Python ETL & geospatial utility library. Published to PyPI as `ricco`. Version `3.0.0` (source of truth: `src/ricco/__init__.py`).
+A Python ETL & geospatial utility library. Published to PyPI as `ricco`. Version `4.0.0` (source of truth: `src/ricco/__init__.py`).
 
 ## Setup
 
@@ -60,7 +60,7 @@ cd doc && make html   # needs .[docs]
 - **Imports**: one import per line (`from x import a`, then `from x import b`), grouped stdlib / third-party / first-party.
 - **Types**: modern Python 3.10+ syntax (`X | Y`, `list[str]`); the codebase was modernized in b9a2e96, so `typing.Union` is not used.
 - **Style**: single quotes, Chinese docstrings/comments, plain `pytest` functions with direct asserts (no fixture framework).
-- **Version**: `__version__ = '3.0.0'` in `src/ricco/__init__.py` is the single source; `bump2version` syncs `doc/source/conf.py` (`release`) and commits locally (`commit = True`, `tag = False`).
+- **Version**: `__version__ = '4.0.0'` in `src/ricco/__init__.py` is the single source; `bump2version` syncs `doc/source/conf.py` (`release`) and commits locally (`commit = True`, `tag = False`).
 - **Dependencies**: declared in `pyproject.toml`; `requires-python = ">=3.10,<3.14"`; `pandas>=1.5,<3`; `shapely>=2.0`; build requires `setuptools>=77` (SPDX `license = "MIT"`, `LICENSE` at repo root).
 - **CI**: push and pull_request run blocking `ruff check src/ricco/` and pytest on Ubuntu with Python 3.10–3.13 after apt-installing `libgdal-dev gdal-bin`. PyPI publish happens on a published GitHub release via `pypa/gh-action-pypi-publish` (OIDC Trusted Publishing; no PyPI password secrets — requires a Trusted Publisher configured on PyPI for owner `Ricco1010`, repo `ricco`, workflow `to_pypi.yml`).
 

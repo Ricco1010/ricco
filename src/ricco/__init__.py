@@ -1,4 +1,4 @@
-__version__ = '3.0.0'
+__version__ = '4.0.0'
 
 from .base import ensure_list
 from .base import is_empty
