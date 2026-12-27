@@ -1,51 +1,81 @@
+import time
+
 import requests
 
 from ..util.decorator import check_null
 from .util import MapUrls
 
+REQUEST_TIMEOUT = (5, 15)
+MAX_RETRIES = 3
+RETRY_BACKOFF = 1
+
+
+def _request_json(url, rate_limited,
+                  max_retries=MAX_RETRIES,
+                  timeout=REQUEST_TIMEOUT):
+  """发送GET请求并解析JSON，命中限流时按指数退避有限重试"""
+  for attempt in range(max_retries + 1):
+    js = requests.get(url, timeout=timeout).json()
+    if not rate_limited(js) or attempt == max_retries:
+      return js
+    time.sleep(RETRY_BACKOFF * 2 ** attempt)
+
+
+def _amap_rate_limited(js):
+  return (isinstance(js, dict)
+          and js.get('status') == '0'
+          and js.get('infocode') == '10021')
+
+
+def _baidu_rate_limited(js):
+  return isinstance(js, dict) and js.get('status') == 401
+
 
 @check_null()
-def request_amap_addr(address, city, key):
+def request_amap_addr(address, city, key,
+                      max_retries=MAX_RETRIES,
+                      timeout=REQUEST_TIMEOUT):
   """高德地图-地理编码"""
   url = f'{MapUrls.amap}?address={address}&city={city}&key={key}'
-  js = requests.get(url).json()
-  # 超过并发限制的重新请求
-  if js['status'] == '0' and js['infocode'] == '10021':
-    return request_amap_addr(address, city, key)
-  return js
+  return _request_json(
+      url, _amap_rate_limited,
+      max_retries=max_retries, timeout=timeout)
 
 
 @check_null()
-def request_amap_place(address, city, key):
+def request_amap_place(address, city, key,
+                       max_retries=MAX_RETRIES,
+                       timeout=REQUEST_TIMEOUT):
   """高德地图-地点检索"""
   url = f'{MapUrls.amap_poi}?keywords={address}&city={city}&key={key}'
-  js = requests.get(url).json()
-  # 超过并发限制的重新请求
-  if js['status'] == '0' and js['infocode'] == '10021':
-    return request_amap_place(address, city, key)
-  return js
+  return _request_json(
+      url, _amap_rate_limited,
+      max_retries=max_retries, timeout=timeout)
 
 
 @check_null()
-def request_baidu_addr(address, city, key):
+def request_baidu_addr(address, city, key,
+                       max_retries=MAX_RETRIES,
+                       timeout=REQUEST_TIMEOUT):
   """百度地图-地理编码"""
-  url = f'{MapUrls.baidu}?city={city}&address={address}&output=json&ak={key}&ret_coordtype=gcj02ll'
-  js = requests.get(url).json()
-  # 超过并发限制的重新请求
-  if js['status'] == 401:
-    return request_baidu_addr(address, city, key)
-  return js
+  url = (f'{MapUrls.baidu}?city={city}&address={address}'
+         f'&output=json&ak={key}&ret_coordtype=gcj02ll')
+  return _request_json(
+      url, _baidu_rate_limited,
+      max_retries=max_retries, timeout=timeout)
 
 
 @check_null()
-def request_baidu_place(address, city, key):
+def request_baidu_place(address, city, key,
+                        max_retries=MAX_RETRIES,
+                        timeout=REQUEST_TIMEOUT):
   """百度地图-地点检索"""
-  url = f'{MapUrls.baidu_poi}?query={address}&region={city}&city_limit=true&output=json&ak={key}&ret_coordtype=gcj02ll'
-  js = requests.get(url).json()
-  # 超过并发限制的重新请求
-  if js['status'] == 401:
-    return request_baidu_place(address, city, key)
-  return js
+  url = (f'{MapUrls.baidu_poi}?query={address}&region={city}'
+         f'&city_limit=true&output=json&ak={key}'
+         f'&ret_coordtype=gcj02ll')
+  return _request_json(
+      url, _baidu_rate_limited,
+      max_retries=max_retries, timeout=timeout)
 
 
 @check_null()
@@ -55,11 +85,14 @@ def request_mdt(
     source,
     disable_cache=False,
     with_detail=True,
-    key=None):
-  url = f'{MapUrls.mdt}?address={address}&city={city}&disable_cache={disable_cache}&with_detail={with_detail}&source={source}'
+    key=None,
+    timeout=REQUEST_TIMEOUT):
+  url = (f'{MapUrls.mdt}?address={address}&city={city}'
+         f'&disable_cache={disable_cache}&with_detail={with_detail}'
+         f'&source={source}')
   if key:
     url += f'&key={key}'
-  return requests.get(url)
+  return requests.get(url, timeout=timeout)
 
 
 def func_call(source):

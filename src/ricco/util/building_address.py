@@ -76,7 +76,7 @@ class BuildingAddress:
 
   @staticmethod
   def is_valid(building):
-    if re.match('^.*路(\d+弄)?\d+-?\d*号楼?$', building):
+    if re.match(r'^.*路(\d+弄)?\d+-?\d*号楼?$', building):
       return True
     return False
 
@@ -97,7 +97,7 @@ class BuildingAddress:
     """号"""
     if num_list := re.findall('(?:.+路.+弄|.+路)(.+号楼?$)', self.building):
       return num_list[0]
-    if num_list := re.findall('\d+号楼?', self.building):
+    if num_list := re.findall(r'\d+号楼?', self.building):
       return num_list[0]
 
   @property

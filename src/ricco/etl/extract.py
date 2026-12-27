@@ -3,7 +3,7 @@ import json
 import logging
 import os
 import sys
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 import geopandas as gpd
 import pandas as pd
@@ -259,7 +259,8 @@ def rdf_by_dir(
 
 def kml_df_create_level(gdf_dict: dict) -> dict:
   """
-  读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨文件夹层级
+  读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨
+  文件夹层级
 
   Args:
     gdf_dict: {dict} {level: gpd.GeoDataFrame} key为文件夹名称, value为对应数据
@@ -283,7 +284,8 @@ def get_kml_df_with_level(gdf_dict: dict) -> gpd.GeoDataFrame:
   有数据,并打上层级标签
 
   Args:
-    gdf_dict: GeoDataFrame组成的字典，key为文件夹名称, value为对应数据：{level: gpd.GeoDataFrame}
+    gdf_dict: GeoDataFrame组成的字典，key为文件夹名称,
+      value为对应数据：{level: gpd.GeoDataFrame}
   """
   level_dict = kml_df_create_level(gdf_dict)
   level_dict_new = {}
@@ -359,10 +361,10 @@ def read_shapefile(file_path, **kwargs):
     if extension(file_path) != '.geojson':
       logging.warning(f'常规读取方式读取失败，尝试其他方式读取，{e}')
       df = read_shapefile_with_driver(file_path, encoding=encoding)
+      logging.warning(
+          f'请检查输出结果并指定正确的encoding，当前为"{encoding}"')
     else:
       raise ValueError(f'文件读取失败，{e}')
-  finally:
-    logging.warning(f'请检查输出结果并指定正确的encoding，当前为"{encoding}"')
   return df
 
 
@@ -395,7 +397,8 @@ def read_oss(file_path, access_key, secret_key, columns=None, nrows=None,
       access_key=access_key,
       secret_key=secret_key
   )
-  with NamedTemporaryFile(suffix=ext) as _temp:
-    _oss.download(file_path, _temp.name, overwrite=True)
-    df = rdf(_temp.name, encoding=encoding, nrows=nrows, columns=columns)
+  with TemporaryDirectory() as tmpdir:
+    _temp_path = os.path.join(tmpdir, f'temp{ext}')
+    _oss.download(file_path, _temp_path, overwrite=True)
+    df = rdf(_temp_path, encoding=encoding, nrows=nrows, columns=columns)
   return df

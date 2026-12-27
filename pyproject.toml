@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -40,10 +40,9 @@ dependencies = [
     "pyproj",
     "python-dateutil",
     "pypinyin",
-    "python-docx",
     "requests>=2.20",
     "scikit-learn",
-    "shapely>=1.8",
+    "shapely>=2.0",
     "simplejson",
     "tqdm>=4.0",
     "xlrd",
@@ -65,6 +64,12 @@ docs = [
 dev = [
     "bump2version",
     "devpi",
+]
+oss = [
+    "oss2",
+]
+sftp = [
+    "paramiko",
 ]
 
 [project.urls]

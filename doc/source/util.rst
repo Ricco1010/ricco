@@ -57,12 +57,6 @@ Kdtree
 .. automodule:: ricco.util.kdtree
 
 
-Word文档处理
--------------------------
-
-.. automodule:: ricco.util.docx
-
-
 多媒体文件处理
 -------------------------
 

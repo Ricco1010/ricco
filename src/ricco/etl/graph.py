@@ -55,7 +55,8 @@ def query_from_graph(
   if isinstance(graph_data, pd.DataFrame):
     warnings.warn(
         'graph_data 是一个 DataFrame, '
-        '请使用 ricco.etl.graph.get_graph_dict 函数构造查询字典后传入，以提高查询效率')
+        '请使用 ricco.etl.graph.get_graph_dict 函数构造查询字典后传入，'
+        '以提高查询效率')
     graph_dict = get_graph_dict(
         graph_df=graph_data, c_key=c_key, c_level_type=c_level_type,
         c_parent_key=c_parent_key, c_parent_type=c_parent_type)

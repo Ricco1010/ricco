@@ -31,7 +31,8 @@ def geocode(*,
   Args:
     address: 地址或项目名称关键词
     city: 城市
-    source: 接口选择。baidu/amap：百度或高德的地理编码接口，baidu_poi/amap_poi：百度或高德的地点检索接口
+    source: 接口选择。baidu/amap：百度或高德的地理编码接口，
+      baidu_poi/amap_poi：百度或高德的地点检索接口
     srs: 返回的坐标系，可选wgs84, bd09, gcj02，默认wgs84
     key_baidu: 百度接口的key
     key_amap: 高德接口的key
@@ -127,7 +128,8 @@ def geocode_best(
     key_baidu: 百度接口的key
     key_amap: 高德接口的key
   """
-  assert address_type in ('poi', 'address'), 'address_type可选参数为poi或address'
+  assert address_type in ('poi', 'address'), (
+      'address_type可选参数为poi或address')
   if address_type == 'poi':
     return geocode_best_poi(
         address, city, sig=sig, address_geocode=address_geocode, srs=srs,
@@ -159,15 +161,18 @@ def geocode_df(df: pd.DataFrame,
   Args:
     df: 数据集
     by: 地址或名称列
-    city: 城市，如为list表示城市列，如['城市']；如为str表示全部使用该城市,如 "上海"
+    city: 城市，如为list表示城市列，如['城市']；
+      如为str表示全部使用该城市,如 "上海"
     address_type: 'poi' 或 'address'，不同的地理类型对应不同的接口，精确度不同
     sig: 解析结果相似度，默认为80，范围为0-100，仅当address_type为poi时生效
-    address_geocode: poi解析时是否使用地理编码补全，默认False，仅当address_type为poi时生效
+    address_geocode: poi解析时是否使用地理编码补全，默认False，
+      仅当address_type为poi时生效
     with_detail: 是否返回详情信息，包括返回值、得分、接口来源等
     srs: 返回的坐标系，可选wgs84, bd09, gcj02，默认wgs84
     c_lng: 经度列名，默认为 'lng'
     c_lat: 纬度列名，默认为 'lat'
-    ignore_existing: 是否忽略已经存在经纬的行，默认为 TRUE，即保持原有的经纬度不变
+    ignore_existing: 是否忽略已经存在经纬的行，默认为 TRUE，
+      即保持原有的经纬度不变
     key_baidu: 百度接口的key
     key_amap: 高德接口的key
     progress_bar: 是否显示进度条，默认为TRUE
@@ -175,7 +180,8 @@ def geocode_df(df: pd.DataFrame,
   See Also:
     * :func:`ricco.geocode.geocode.geocode_best`
   """
-  assert address_type in ('poi', 'address'), 'address_type可选参数为poi或address'
+  assert address_type in ('poi', 'address'), (
+      'address_type可选参数为poi或address')
   assert isinstance(city, (str, list)), 'city参数类型应为 str 或 list'
   assert df.index.is_unique, 'df的index必须唯一'
   if isinstance(city, str):
@@ -213,7 +219,9 @@ def geocode_df(df: pd.DataFrame,
   df_temp = pd.DataFrame(datas, index=indexes)
   df.update(df_temp[base_cols])
   num_miss = df[df[c_lng].isna()].shape[0]
-  logging.warning(f'总数：{num_all}，成功：{num_all - num_miss}，失败：{num_miss}')
+  logging.warning(
+      f'总数：{num_all}，成功：{num_all - num_miss}，失败：{num_miss}'
+  )
   # 删除临时城市列
   del df[__c_city]
   return df

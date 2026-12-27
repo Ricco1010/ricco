@@ -17,7 +17,7 @@ def ensure_dir(_path: str):
 
 def bucket_from_path(_path):
   _path = ensure_osspath_valid(_path)
-  _path = _path.lstrip('oss:///')
+  _path = _path.removeprefix('oss:///')
   return _path.split('/')[0]
 
 

@@ -56,7 +56,9 @@ def get_amap(*,
     if source == 'amap_poi':
       return place_json(address=address, city=city, key=key)
   else:
-    warnings.warn(f'Unexpected status_code：{req.status_code}，{city}|{address}')
+    warnings.warn(
+        f'Unexpected status_code：{req.status_code}，{city}|{address}'
+    )
 
 
 @check_null(default_rv=DEFAULT_RES)

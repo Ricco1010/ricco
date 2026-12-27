@@ -1,5 +1,5 @@
-import logging
 import re
+import warnings
 
 from ..base import ensure_list
 from ..base import is_empty
@@ -12,9 +12,11 @@ from .util import re_fast
 
 def extract_city(string: str, na=None):
   """从字符串中提取城市（可能包含县级市）"""
-  logging.warning(
-      "extract_city is deprecated, use mdt_biz_util.util.district.extract_city instead",
-      DeprecationWarning
+  warnings.warn(
+      "extract_city is deprecated, "
+      "use ricco.util.district.extract_city instead",
+      DeprecationWarning,
+      stacklevel=2,
   )
   from .district import extract_city as _
   return _(string, na)
