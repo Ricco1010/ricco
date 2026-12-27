@@ -16,7 +16,6 @@ from ricco.util.decorator import check_null
 from ricco.util.decorator import print_doc
 from ricco.util.decorator import run_once
 from ricco.util.decorator import timer
-from ricco.util.docx import Docx
 from ricco.util.id_generator import IdGenerator
 from ricco.util.kdtree import filter_by_dist
 from ricco.util.kdtree import filter_by_limit
@@ -241,32 +240,6 @@ def test_kdtree_query_and_nearest():
   assert dist_nearest[0][0] == 0.0
   ind_radius, _ = kdtree_nearest(tree, [[0, 0]], r=2.0)
   assert [list(map(int, i)) for i in ind_radius] == [[0, 1]]
-
-
-def test_docx_generation(tmp_path):
-  import docx
-  d = Docx()
-  d.set_default_style()
-  d.add_title_0('标题')
-  d.add_title_1('一级标题')
-  d.add_title_2('二级标题')
-  d.add_title_3('三级标题')
-  d.add_title_4('四级标题')
-  d.add_normal_p('正文')
-  d.add_paragraph_color('彩色', (255, 0, 0))
-  d.add_paragraph_red('红色')
-  d.add_bullet_list('无序')
-  d.add_order_list('有序')
-  d.add_intense_quote('引用')
-  d.add_table_from_df(pd.DataFrame({'a': [1, 2], 'b': ['x', 'y']}))
-  fp = tmp_path / 'test.docx'
-  d.save(str(fp))
-  assert fp.exists()
-  document = docx.Document(str(fp))
-  assert len(document.paragraphs) == 11
-  assert len(document.tables) == 1
-  assert document.tables[0].cell(0, 0).text == 'a'
-  assert document.tables[0].cell(2, 1).text == 'y'
 
 
 def test_get_mp3_metadata(monkeypatch):

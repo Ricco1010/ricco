@@ -18,7 +18,7 @@ pip install -e ".[test]"
 ```bash
 # Run all tests
 pytest -v
-pytest -q                      # baseline: 228 tests pass
+pytest -q                      # baseline: 222 tests pass
 
 # Run a single test file / function
 pytest tests/test_base.py -v
@@ -42,14 +42,14 @@ cd doc && make html   # needs .[docs]
 - `src/ricco/__init__.py` — `__version__` and most public re-exports.
 - `src/ricco/base.py` — core helpers (`is_empty`, `ensure_list`, `ensure_ext`, date/time formatting, ...).
 - `src/ricco/etl/` — reading/writing files and table transforms:
-  - `extract.py` (`rdf`, `rdf_by_dir`, `read_all_sheets`), `load.py` (`to_file`, `to_csv_by_line`), `file.py` (`file_to_x`, `split2x`, `reshape_files`), `transformer.py`, `graph.py`, `stat.py`, `entropy.py`, `data_reporter.py`.
+  - `extract.py` (`rdf`, `rdf_by_dir`, `read_all_sheets`), `load.py` (`to_file`, `to_csv_by_line`), `file.py` (`file_to_x`, `split2x`, `reshape_files`), `transformer.py`, `graph.py`, `entropy.py`.
   - `etl/__init__.py` holds `ALL_EXTS` (supported file extensions).
 - `src/ricco/geometry/` — `df.py` (GeoDataFrame helpers), `util.py` (geometry format detection/conversion), `topology.py` (validation/repair), `coord_trans.py` (WGS84/GCJ-02/BD-09 transforms).
-- `src/ricco/util/` — `strings.py`, `dt.py` (`DT`, date helpers), `district.py` (`District`, region lookups), `assertion.py`, `decorator.py` (`timer`, `progress`, `process_multi`, ...), `os.py`, `id_number.py`, `phone_number.py`, `docx.py`, `kdtree.py`, `media.py`, `address_tools.py`, `building_address.py`, `postcode.py`, `random.py`, `id_generator.py`, `util.py`.
+- `src/ricco/util/` — `strings.py`, `dt.py` (`DT`, date helpers), `district.py` (`District`, region lookups), `assertion.py`, `decorator.py` (`timer`, `progress`, `process_multi`, ...), `os.py`, `id_number.py`, `phone_number.py`, `kdtree.py`, `media.py`, `address_tools.py`, `building_address.py`, `postcode.py`, `random.py`, `id_generator.py`, `util.py`.
 - `src/ricco/geocode/` — Baidu/Amap geocoding over HTTP (`geocode.py`, `request.py`, `parallel.py`, `amap.py`, `baidu.py`).
 - `src/ricco/fs/` — Aliyun OSS (`oss.py`) and SFTP (`sftp.py`) helpers.
 - `src/ricco/resource/` — bundled data (`bd_region.csv`, `postcode.csv`, `stopwords.txt`) and lookup tables; resource files are located with `resource_path()` (`os.path.join(__path__[0], filename)`).
-- `tests/` — plain offline pytest tests (24 files, 228 tests at baseline; network modules are tested with mocks).
+- `tests/` — plain offline pytest tests (24 files, 222 tests at baseline; network modules are tested with mocks).
 - `doc/` — Sphinx docs (`doc/source/*.rst`, `conf.py`).
 - `.github/workflows/` — `pytest.yml` (push; ruff lint is blocking), `doc_deploy.yml` (push to `master` → gh-pages), `to_pypi.yml` (GitHub release → PyPI Trusted Publishing/OIDC, Python 3.13 pinned).
 
@@ -71,10 +71,10 @@ cd doc && make html   # needs .[docs]
 - `src/ricco/geometry/topology.py:16` calls `warnings.filterwarnings('ignore', category=ShapelyDeprecationWarning)` at import time, mutating global warning filters.
 - `oss2` (`src/ricco/fs/oss.py`) and `paramiko` (`src/ricco/fs/sftp.py`) are imported lazily inside functions and declared as optional extras (`ricco[oss]`, `ricco[sftp]`); install them to use OSS/SFTP (`import ricco` works without them). `get_sftp_client`/`SFTP` load system host keys and default to `RejectPolicy`; connecting to an unknown host requires `known_hosts='path'` (extra known_hosts file) or an explicit `auto_add_host_key=True`.
 - Bundled data: `.gitignore` ignores `src/ricco/*/*.csv` except `resource/bd_region.csv` and `resource/postcode.csv` (`stopwords.txt` is whitelisted). New bundled data needs a `.gitignore` exception and a `[tool.setuptools.package-data]` entry.
-- Baseline: 228 tests pass (~19 warnings); `ruff check src/ricco/` is clean (CI lint is blocking). Keep touched files ruff-clean.
-- `pandas 3.x` is outside the declared range. `src/ricco/util/dt.py` no longer imports the private `pandas._libs.tslibs.parsing.DateParseError` (uses public `ValueError`). Known pre-existing bugs outside the last audit scope are listed in `ISSUE.md` under 「新发现」: `etl/stat.py` `describe_object` KeyError on pandas 2.x (`value_counts().reset_index()` columns), `DataReporter.__init__` applies `exclude` only when `only` is also passed, and `util/docx.py` `add_hist_from_data` imports matplotlib (not a declared dependency) and uses the removed `seaborn` style.
+- Baseline: 222 tests pass (~19 warnings); `ruff check src/ricco/` is clean (CI lint is blocking). Keep touched files ruff-clean.
+- `pandas 3.x` is outside the declared range. `src/ricco/util/dt.py` no longer imports the private `pandas._libs.tslibs.parsing.DateParseError` (uses public `ValueError`). The Word report / descriptive-statistics chain (`ricco.etl.stat`, `ricco.etl.data_reporter`, `ricco.util.docx`) was removed on 2026-12-27 due to the previously recorded N1–N3 defects; its tests, Sphinx pages/entries and the `python-docx` dependency were removed too. Direct imports of those submodules are now a breaking change (not re-exported from `ricco/__init__.py`).
 - Tests are local/offline; network-dependent modules (`geocode/`, `fs/`) are covered via mocks — never add tests that call real Baidu/Amap/OSS/SFTP services.
-- `ISSUE.md` at repo root (untracked) is a prior audit list of 36 known issues; remaining open low-priority items plus newly noticed unfixed defects are tracked there. It is reference only, not package content.
+- `ISSUE.md` at repo root (untracked) is a prior audit list of 36 known issues; remaining open low-priority items are tracked there, and resolved items are recorded under 「修复记录」. It is reference only, not package content.
 - `.mimocode/` (prior agent's plans/tooling), `.idea/`, `.venv/` are local and gitignored.
 - `IdGenerator` (`src/ricco/util/id_generator.py`) is thread-safe: class-level lock and per-`(datacenter_id, worker_id)` shared state, no sleep-based dedupe.
 - `util.os.ensure_dir` keeps `/` for paths containing `/` (OSS keys such as `oss:///...`) and otherwise appends `os.sep`; `protect_dir` guards Unix/macOS and Windows system directories and drive roots.

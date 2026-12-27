@@ -40,7 +40,6 @@ dependencies = [
     "pyproj",
     "python-dateutil",
     "pypinyin",
-    "python-docx",
     "requests>=2.20",
     "scikit-learn",
     "shapely>=2.0",

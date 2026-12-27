@@ -6,17 +6,12 @@ import pytest
 
 import ricco.etl.load as load
 from ricco.etl import extract
-from ricco.etl.data_reporter import DataReporter
 from ricco.etl.graph import get_graph_dict
 from ricco.etl.graph import query_from_graph
 from ricco.etl.load import to_csv_by_line
 from ricco.etl.load import to_file
 from ricco.etl.load import to_parts_file
 from ricco.etl.load import to_sheets
-from ricco.etl.stat import describe_auto
-from ricco.etl.stat import describe_date
-from ricco.etl.stat import describe_series
-from ricco.etl.stat import suspect_series_type
 from ricco.util.strings import extract_city
 
 
@@ -86,54 +81,6 @@ def test_read_shapefile_geojson_raises_without_warning(monkeypatch, caplog):
       extract.read_shapefile('bad.geojson', encoding='gbk')
   assert not calls
   assert '请检查输出结果' not in caplog.text
-
-
-def test_describe_series_adds_extra_rows():
-  df = pd.DataFrame({'x': [1.0, 2.0, None, 4.0]})
-  res = describe_series(df, 'x')
-  labels = res['分类'].tolist()
-  assert '计数' in labels
-  assert '均值' in labels
-  assert '偏度系数' in labels
-  assert '峰度系数' in labels
-  assert '缺失数' in labels
-  assert '缺失率' in labels
-  assert res.loc[res['分类'] == '缺失数', '值'].iloc[0] == 1
-
-
-def test_describe_date_by_month_and_year():
-  df_month = pd.DataFrame(
-    {'d': pd.to_datetime(['2020-01-01', '2020-06-01', '2020-06-01'])})
-  res = describe_date(df_month, 'd')
-  assert res.columns.tolist() == ['月份', '计数']
-  assert res['月份'].tolist() == ['2020-01', '2020-06']
-  assert res['计数'].tolist() == [1, 2]
-  df_year = pd.DataFrame(
-    {'d': pd.to_datetime(['2020-01-01', '2021-06-01', '2022-06-01'])})
-  res = describe_date(df_year, 'd')
-  assert res.columns.tolist() == ['年份', '计数']
-  assert res['年份'].tolist() == ['2020年', '2021年', '2022年']
-
-
-def test_describe_auto_numeric_and_datetime():
-  df_num = pd.DataFrame({'x': [float(i) for i in range(12)]})
-  res_num = describe_auto(df_num, 'x')
-  assert '分类' in res_num.columns
-  assert '偏度系数' in res_num['分类'].tolist()
-  df_dt = pd.DataFrame(
-    {'d': pd.to_datetime(['2020-01-01', '2020-06-01', '2021-01-01'])})
-  res_dt = describe_auto(df_dt, 'd')
-  assert res_dt.columns.tolist() == ['年份', '计数']
-  assert res_dt['年份'].tolist() == ['2020年', '2021年']
-
-
-def test_suspect_series_type():
-  df_num = pd.DataFrame({'x': [str(i) for i in range(20)] + ['x']})
-  assert '数值型' in suspect_series_type(df_num, 'x')
-  df_date = pd.DataFrame({'x': ['Jan 1, 2020'] * 20 + ['xx']})
-  assert '日期格式' in suspect_series_type(df_date, 'x')
-  df_text = pd.DataFrame({'x': ['a', 'b', 'c']})
-  assert suspect_series_type(df_text, 'x') is None
 
 
 def test_get_graph_dict_and_query():
@@ -238,18 +185,3 @@ def test_to_file_oss_uploads(monkeypatch):
   assert seen['init'] == ('oss://bucket/dir', 'ak', 'sk')
   assert seen['upload'] == ('oss://bucket/dir/out.csv', True)
   assert seen['content'].split() == ['a', '1', '2']
-
-
-def test_data_reporter_examine_all(tmp_path):
-  df = pd.DataFrame({
-    'dt': pd.to_datetime(['2020-01-01', '2020-06-01', '2021-01-01']),
-    'empty': [None, None, None],
-  })
-  report = DataReporter(df, only=['dt', 'empty'])
-  assert report.only == ['dt', 'empty']
-  report_file = tmp_path / 'report.docx'
-  report.examine_all(str(report_file))
-  assert report_file.exists()
-  assert report_file.stat().st_size > 0
-  assert any(
-    p.text == '字段检测明细' for p in report.doc.paragraphs)
