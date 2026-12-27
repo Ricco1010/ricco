@@ -1,10 +1,12 @@
 from datetime import date
 
 import pandas as pd
+import pytest
 from pandas.testing import assert_frame_equal
 
 from ricco.etl.transformer import convert_date
 from ricco.etl.transformer import drop_duplicates_by_order
+from ricco.etl.transformer import expand_dict_silent
 from ricco.etl.transformer import expand_graph
 from ricco.etl.transformer import round_by_columns
 from ricco.etl.transformer import table2dict
@@ -102,3 +104,13 @@ def test_expand_graph_with_info():
   assert res['village_name'].tolist() == ['Village A']
   assert res['town_name'].tolist() == ['Town B']
   assert res['city_name'].tolist() == ['City C']
+
+
+def test_expand_dict_silent_warns_deprecation():
+  df_input = pd.DataFrame(
+    {'a': [1, 2], 'extra': [{'x': 1}, {'x': 2}]}
+  )
+  with pytest.warns(DeprecationWarning, match='expand_dict_silent'):
+    res = expand_dict_silent(df_input, 'extra')
+  assert res['x'].tolist() == [1, 2]
+  assert 'extra' not in res.columns

@@ -174,7 +174,8 @@ def _coord_transform_geometry(geo: BaseGeometry | BaseMultipartGeometry,
                               to_srs: SRS):
   """
   对Geometry内的所有点进行坐标转换，返回转换后的Geometry；
-  该方法可以支持所有的Shapely Geometry形状，包括Point, Line, Polygon, MultiPolygon等，
+  该方法可以支持所有的Shapely Geometry形状，包括Point, Line, Polygon,
+  MultiPolygon等，
   返回的Geometry和输入的形状保持一致
 
   Args:

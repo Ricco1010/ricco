@@ -1,8 +1,8 @@
 import warnings
-from itertools import combinations
 
 import geopandas as gpd
 import pandas as pd
+from shapely import STRtree
 from shapely.errors import ShapelyDeprecationWarning
 from shapely.geometry import MultiPolygon
 from tqdm import tqdm
@@ -43,12 +43,11 @@ def is_topology_valid(df: gpd.GeoDataFrame, c_geometry='geometry'):
   if not all(df.is_valid):
     return False
 
-  n = df.shape[0]
-  for x, y in tqdm(combinations(df.geometry, 2), total=n * (n - 1) / 2,
-                   desc='topology check'):
-    if x.intersects(y):
-      return False
-  return True
+  geoms = df.geometry.values
+  tree = STRtree(geoms)
+  pairs = tree.query(geoms, predicate='intersects')
+  # 排除同一geometry的自配对，其余任意一对相交即无效
+  return bool((pairs[0] == pairs[1]).all())
 
 
 def _fix_topology(series: pd.Series,
@@ -57,7 +56,8 @@ def _fix_topology(series: pd.Series,
   """
   Args:
     series: series的index不能重复, 如果keep_contains=True,geometry不能相互包含
-    fill_intersects: 是否填满相交的区域，如果为True的话，两个面相交的区域会分配到更靠后的面内
+    fill_intersects: 是否填满相交的区域，如果为True的话，
+      两个面相交的区域会分配到更靠后的面内
     keep_contains: fill_intersects为True时才有效，即是否强制保留被包含的面
   """
 
@@ -65,14 +65,22 @@ def _fix_topology(series: pd.Series,
     intersect_info = {index: {'intersect_list': [], 'is_contains': False}
                       for index in geo_ser.index}
     size = geo_ser.shape[0]
-    for index_x, index_y in tqdm(combinations(geo_ser.index, 2),
-                                 total=size * (size - 1) / 2,
-                                 desc='intersect info'):
-      geo_x = geo_ser.loc[index_x]
-      geo_y = geo_ser.loc[index_y]
-      if geo_x.intersects(geo_y):
-        intersect_info[index_x]['intersect_list'].append(index_y)
-        intersect_info[index_y]['intersect_list'].append(index_x)
+    if size > 1:
+      geoms = geo_ser.values
+      tree = STRtree(geoms)
+      pairs = tree.query(geoms, predicate='intersects')
+      matches = [[] for _ in range(size)]
+      for pos_x, pos_y in zip(pairs[0].tolist(), pairs[1].tolist()):
+        if pos_x != pos_y:
+          matches[pos_x].append(pos_y)
+      for pos_x, pos_y_list in enumerate(matches):
+        if not pos_y_list:
+          continue
+        # 与原combinations遍历顺序一致: 按位置升序(排除自身)
+        pos_y_list.sort()
+        intersect_info[geo_ser.index[pos_x]]['intersect_list'] = [
+          geo_ser.index[pos_y] for pos_y in pos_y_list
+        ]
 
     for index, info in tqdm(intersect_info.items(),
                             total=len(intersect_info.keys()),
@@ -131,7 +139,8 @@ def fix_topology(df: gpd.GeoDataFrame,
   Args:
     df: 需要进行拓扑修复的GeoDataFrame
     c_geometry: geometry列列名
-    fill_intersects: 是否填满相交的区域，如果为True的话，两个面相交的区域会随机分配到其中一个面内
+    fill_intersects: 是否填满相交的区域，如果为True的话，
+      两个面相交的区域会随机分配到其中一个面内
     keep_contains: fill_intersects为True时才有效，即是否强制保留被包含的面
 
   Returns:

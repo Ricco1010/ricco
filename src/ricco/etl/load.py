@@ -24,7 +24,8 @@ def to_csv_by_line(data: list | dict, filepath: str):
   逐行写入csv文件
 
   Args:
-    data: 要写入的数据列表或字典，如果传入的为字典，在缺少文件的情况下会先写入key为表头
+    data: 要写入的数据列表或字典，如果传入的为字典，在缺少文件的情况下
+      会先写入key为表头
     filepath: 文件名
   """
   if isinstance(data, list):

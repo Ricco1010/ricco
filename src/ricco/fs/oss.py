@@ -77,9 +77,10 @@ class OssUtils:
   def object_path(self, _path):
     """将文件路径转为oss2的输入路径，即Bucket之后的路径"""
     _path = self.abspath(_path)
+    path = os.path.relpath(_path, self._prefix).replace('\\', '/')
     if _path.endswith('/'):
-      return os.path.relpath(_path, self._prefix) + '/'
-    return os.path.relpath(_path, self._prefix)
+      return path + '/'
+    return path
 
   def upload(self, path_local, path_remote=None, *, overwrite=False):
     """

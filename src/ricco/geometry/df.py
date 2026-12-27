@@ -4,6 +4,7 @@ import warnings
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from shapely import STRtree
 from shapely.geometry import Polygon
 
 from ..base import agg_parser
@@ -53,7 +54,8 @@ def projection(
   Args:
     df: 输入的GeomDataFrame格式的数据
     epsg: epsg code, 第一优先级
-    city: 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取
+    city: 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+      若二者都为空则根据经纬度获取
     crs: 投影坐标系，第二优先级
     c_geometry: geometry的列名
   """
@@ -81,7 +83,8 @@ def projection_lnglat(
   Args:
     df: 输入的GeomDataFrame格式的数据
     epsg: epsg code, 第一优先级
-    city: 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取
+    city: 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+      若二者都为空则根据经纬度获取
     crs: 投影坐标系，第二优先级
   """
   df = df.copy()
@@ -373,7 +376,8 @@ def distance_gdf(df: gpd.GeoDataFrame, df_target: gpd.GeoDataFrame,
     c_tags: 保存目标数据集的标签列，默认为None
   """
   assert isinstance(df, gpd.GeoDataFrame), 'df必须为GeoDataFrame格式'
-  assert isinstance(df_target, gpd.GeoDataFrame), 'df_target必须为GeoDataFrame格式'
+  assert isinstance(df_target, gpd.GeoDataFrame), (
+      'df_target必须为GeoDataFrame格式')
   c_tags = c_tags or []
   df_target = gpd.GeoDataFrame(df_target[['geometry', *c_tags]])
 
@@ -573,7 +577,8 @@ def nearest_neighbor(
     df:
     df_target:
     c_dst: 输出最短距离的列名，默认为“min_distance”
-    epsg: 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取
+    epsg: 对于跨时区或不在同一个城市的可以指定epsg code，
+      默认会根据经度中位数获取
     r: 限制查询半径
   """
   # 将两个数据集都转为shapely格式
@@ -616,7 +621,8 @@ def nearest_kdtree(
     df_poi: 被统计的数据集
     c_count: 计数列字段名，默认“count”
     c_min_distance: 最短距离字段名，默认“min_distance”
-    agg: 计算 df_poi 中的其他字段，格式如: {'面积': ['sum', 'mean']}，即计算面积的和、均值
+    agg: 计算 df_poi 中的其他字段，格式如:
+      {'面积': ['sum', 'mean']}，即计算面积的和、均值
     limit: 限制符合条件的 df_poi 中的个数，由近及远
     r: 限制查询半径
     keep_origin: 是否保留匹配后原始的索引信息
@@ -632,7 +638,8 @@ def nearest_kdtree(
 
   df_temp = df_temp[df_temp.lng.notna() & df_temp.lat.notna()]
   df_poi = df_poi[df_poi.lng.notna() & df_poi.lat.notna()]
-  assert not df_temp.empty and not df_poi.empty, '筛选后数据集为空，请检查经纬度列'
+  assert not df_temp.empty and not df_poi.empty, (
+      '筛选后数据集为空，请检查经纬度列')
   # 投影
   df_temp = projection_lnglat(
       df_temp, epsg=epsg, city=city, crs=crs
@@ -659,6 +666,7 @@ def nearest_kdtree(
     for c_src, func, c_dst in agg_parser(agg):
       df_temp[c_dst] = df_temp['ind_list'].progress_apply(
           lambda x: getattr(df_poi.loc[x][c_src], func)()
+          if len(x) > 0 else None
       )
   # 保留关联内容
   if not keep_origin:
@@ -689,14 +697,12 @@ def get_neighbors(
     res_type = res_type.lower()
   res = {}
   df = auto2shapely(df.copy())
+  tree = STRtree(df.geometry.values)
   for key in df[key_col].unique():
-    neighbors = []
     v = df[df[key_col] == key].geometry.squeeze()
-    for _, row in df.iterrows():
-      if v.touches(row['geometry']):
-        neighbors.append(row[key_col])
-      if neighbors:
-        res[key] = neighbors
+    positions = np.sort(tree.query(v, predicate='touches'))
+    if len(positions) > 0:
+      res[key] = df[key_col].iloc[positions].tolist()
   if res_type in (dict, 'dict'):
     return res
   if res_type in (pd.DataFrame, 'df', 'dataframe'):
@@ -716,7 +722,8 @@ def get_area(
   Args:
     df: 要计算的面数据
     c_dst: 输出面积的列名，默认为“area”
-    epsg: 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取
+    epsg: 对于跨时区或不在同一个城市的可以指定epsg code，
+      默认会根据经度中位数获取
     decimals: 要保留的小数位数
   """
   # 将数据集转为shapely格式
@@ -745,10 +752,12 @@ def buffer(df: pd.DataFrame,
     df: pd.DataFrame, 包含地理信息的DataFrame
     radius: numeric, 缓冲区半径（单位米）
     city: str, 可选, 投影城市，可提高数据精度
-    geo_type: str, 地理数据类型，可选point, line或polygon(包括multipolygon)，默认point
+    geo_type: str, 地理数据类型，可选point, line或polygon
+      (包括multipolygon)，默认point
     geometry: str, geometry字段名，默认"geometry"
     buffer_geometry: 输出的缓冲区geometry字段名，默认"buffer_geometry"
-    geo_format: str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,geojson，默认wkb
+    geo_format: str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,
+      geojson，默认wkb
   Returns:
     包含缓冲区geometry的DataFrame
   """
@@ -783,7 +792,8 @@ def spatial_agg(df: pd.DataFrame,
     df: 点数据dataframe;
     polygon_df: 面数据dataframe;
     by: 空间统计单位字段；
-    agg: 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。如{'poi':'sum'};
+    agg: 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。
+      如{'poi':'sum'};
     c_polygon_geometry: 面数据geometry字段名，默认"geometry";
   Returns:
     pd.DataFrame, 包含空间统计单位字段和被统计字段和面数据geometry的DataFrame

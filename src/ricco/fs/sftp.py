@@ -11,11 +11,19 @@ def get_sftp_client(
     hostname,
     port,
     username,
-    password
+    password,
+    known_hosts=None,
+    auto_add_host_key=False
 ):
   import paramiko
   ssh = paramiko.SSHClient()
-  ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+  ssh.load_system_host_keys()
+  if known_hosts:
+    ssh.load_host_keys(known_hosts)
+  if auto_add_host_key:
+    ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+  else:
+    ssh.set_missing_host_key_policy(paramiko.RejectPolicy())
   ssh.connect(hostname=hostname,
               port=port,
               username=username,
@@ -24,12 +32,15 @@ def get_sftp_client(
 
 
 class SFTP:
-  def __init__(self, *, hostname, port, username, password):
+  def __init__(self, *, hostname, port, username, password,
+               known_hosts=None, auto_add_host_key=False):
     self._sftp = get_sftp_client(
         hostname=hostname,
         port=port,
         username=username,
-        password=password
+        password=password,
+        known_hosts=known_hosts,
+        auto_add_host_key=auto_add_host_key,
     )
 
   @property

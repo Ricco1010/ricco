@@ -202,7 +202,8 @@ def reshape_files(from_dir, to_dir,
     from_dir: 读取的目录
     to_dir: 保存的目录
     from_ext: 读取的扩展名，默认为None，全部读取
-    to_ext: 保存的扩展名，默认为None，若读取文件的扩展名唯一，则使用读文文件的扩展名，反之需要指定
+    to_ext: 保存的扩展名，默认为None，若读取文件的扩展名唯一，
+      则使用读文文件的扩展名，反之需要指定
     chunksize: 每个文件的大小
     func: 自定义处理函数
     log: 是否打印日志
@@ -271,7 +272,7 @@ def split_csv_by_column(
   print(f'根据"{by}"列将大文件拆分至对应文件夹')
   for i, df in enumerate(pd.read_csv(filepath, chunksize=chunksize, dtype=str)):
     for name, _df in df_iter_by_column(df, by):
-      to_file(_df, f'{dirpath}/{filename}/{name}/{i}{part_ext}', log=False)
+      to_file(_df, f'{to_dir}/{name}/{i}{part_ext}', log=False)
   if merge_file:
     print('将各个文件夹中的数据合并为一个文件')
     for name in os.listdir(to_dir):
@@ -294,6 +295,7 @@ def merge_csv_files(dir_path, output_file):
 
   if not path_list:
     print("没有找到csv文件，请检查目录。")
+    return
 
   # 将列表中的第一个csv文件复制并重命名为输出文件
   shutil.copyfile(path_list[0], output_file)

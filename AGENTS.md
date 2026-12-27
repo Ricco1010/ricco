@@ -18,7 +18,7 @@ pip install -e ".[test]"
 ```bash
 # Run all tests
 pytest -v
-pytest -q                      # baseline: 100 tests pass
+pytest -q                      # baseline: 228 tests pass
 
 # Run a single test file / function
 pytest tests/test_base.py -v
@@ -49,9 +49,9 @@ cd doc && make html   # needs .[docs]
 - `src/ricco/geocode/` — Baidu/Amap geocoding over HTTP (`geocode.py`, `request.py`, `parallel.py`, `amap.py`, `baidu.py`).
 - `src/ricco/fs/` — Aliyun OSS (`oss.py`) and SFTP (`sftp.py`) helpers.
 - `src/ricco/resource/` — bundled data (`bd_region.csv`, `postcode.csv`, `stopwords.txt`) and lookup tables; resource files are located with `resource_path()` (`os.path.join(__path__[0], filename)`).
-- `tests/` — plain pytest tests (14 files, 100 tests at baseline).
+- `tests/` — plain offline pytest tests (24 files, 228 tests at baseline; network modules are tested with mocks).
 - `doc/` — Sphinx docs (`doc/source/*.rst`, `conf.py`).
-- `.github/workflows/` — `pytest.yml` (push), `doc_deploy.yml` (push to `master` → gh-pages), `to_pypi.yml` (GitHub release).
+- `.github/workflows/` — `pytest.yml` (push; ruff lint is blocking), `doc_deploy.yml` (push to `master` → gh-pages), `to_pypi.yml` (GitHub release → PyPI Trusted Publishing/OIDC, Python 3.13 pinned).
 
 ## Key Conventions
 
@@ -61,18 +61,21 @@ cd doc && make html   # needs .[docs]
 - **Types**: modern Python 3.10+ syntax (`X | Y`, `list[str]`); the codebase was modernized in b9a2e96, so `typing.Union` is not used.
 - **Style**: single quotes, Chinese docstrings/comments, plain `pytest` functions with direct asserts (no fixture framework).
 - **Version**: `__version__ = '3.0.0'` in `src/ricco/__init__.py` is the single source; `bump2version` syncs `doc/source/conf.py` (`release`) and commits locally (`commit = True`, `tag = False`).
-- **Dependencies**: declared in `pyproject.toml`; `requires-python = ">=3.10,<3.14"`; `pandas>=1.5,<3`.
-- **CI**: push runs pytest on Ubuntu with Python 3.10–3.13 after apt-installing `libgdal-dev gdal-bin`; ruff runs with `continue-on-error: true`. PyPI publish happens on a published GitHub release.
+- **Dependencies**: declared in `pyproject.toml`; `requires-python = ">=3.10,<3.14"`; `pandas>=1.5,<3`; `shapely>=2.0`; build requires `setuptools>=77` (SPDX `license = "MIT"`, `LICENSE` at repo root).
+- **CI**: push runs blocking `ruff check src/ricco/` and pytest on Ubuntu with Python 3.10–3.13 after apt-installing `libgdal-dev gdal-bin`. PyPI publish happens on a published GitHub release via `pypa/gh-action-pypi-publish` (OIDC Trusted Publishing; no PyPI password secrets — requires a Trusted Publisher configured on PyPI for owner `Ricco1010`, repo `ricco`, workflow `to_pypi.yml`).
 
 ## Gotchas
 
 - `src/ricco/local.py` (the author's personal local dataset config) was removed from the repo and is now gitignored (`.gitignore`: `src/ricco/local.py`); never commit personal local config. If a local file is added back, don't import it from `src/ricco/__init__.py`.
 - `import ricco` eagerly imports nearly all submodules (pandas, geopandas, shapely, pandarallel, ...), so it is heavy; keep new top-level imports light and side-effect-free.
 - `src/ricco/geometry/topology.py:16` calls `warnings.filterwarnings('ignore', category=ShapelyDeprecationWarning)` at import time, mutating global warning filters.
-- `oss2` (`src/ricco/fs/oss.py`) and `paramiko` (`src/ricco/fs/sftp.py`) are imported lazily inside functions and declared as optional extras (`ricco[oss]`, `ricco[sftp]`); install them to use OSS/SFTP (`import ricco` works without them).
+- `oss2` (`src/ricco/fs/oss.py`) and `paramiko` (`src/ricco/fs/sftp.py`) are imported lazily inside functions and declared as optional extras (`ricco[oss]`, `ricco[sftp]`); install them to use OSS/SFTP (`import ricco` works without them). `get_sftp_client`/`SFTP` load system host keys and default to `RejectPolicy`; connecting to an unknown host requires `known_hosts='path'` (extra known_hosts file) or an explicit `auto_add_host_key=True`.
 - Bundled data: `.gitignore` ignores `src/ricco/*/*.csv` except `resource/bd_region.csv` and `resource/postcode.csv` (`stopwords.txt` is whitelisted). New bundled data needs a `.gitignore` exception and a `[tool.setuptools.package-data]` entry.
-- Baseline: 100 tests pass (~7 warnings); `ruff check src/ricco/` reports 58 pre-existing errors (6 auto-fixable) and CI lint is non-blocking. Do not mix broad lint cleanup into functional changes.
-- `pandas 3.x` is outside the declared range, and `src/ricco/util/dt.py:13` imports the private `pandas._libs.tslibs.parsing.DateParseError` — pandas upgrades are risky.
-- Tests are local/offline; network-dependent modules (`geocode/`, `fs/`) are untested — do not add tests that call real Baidu/Amap/OSS/SFTP services.
-- `ISSUE.md` at repo root (untracked) is a prior audit list of 36 known issues; it is reference only, not package content.
+- Baseline: 228 tests pass (~19 warnings); `ruff check src/ricco/` is clean (CI lint is blocking). Keep touched files ruff-clean.
+- `pandas 3.x` is outside the declared range. `src/ricco/util/dt.py` no longer imports the private `pandas._libs.tslibs.parsing.DateParseError` (uses public `ValueError`). Known pre-existing bugs outside the last audit scope are listed in `ISSUE.md` under 「新发现」: `etl/stat.py` `describe_object` KeyError on pandas 2.x (`value_counts().reset_index()` columns), `DataReporter.__init__` applies `exclude` only when `only` is also passed, and `util/docx.py` `add_hist_from_data` imports matplotlib (not a declared dependency) and uses the removed `seaborn` style.
+- Tests are local/offline; network-dependent modules (`geocode/`, `fs/`) are covered via mocks — never add tests that call real Baidu/Amap/OSS/SFTP services.
+- `ISSUE.md` at repo root (untracked) is a prior audit list of 36 known issues; remaining open low-priority items plus newly noticed unfixed defects are tracked there. It is reference only, not package content.
 - `.mimocode/` (prior agent's plans/tooling), `.idea/`, `.venv/` are local and gitignored.
+- `IdGenerator` (`src/ricco/util/id_generator.py`) is thread-safe: class-level lock and per-`(datacenter_id, worker_id)` shared state, no sleep-based dedupe.
+- `util.os.ensure_dir` keeps `/` for paths containing `/` (OSS keys such as `oss:///...`) and otherwise appends `os.sep`; `protect_dir` guards Unix/macOS and Windows system directories and drive roots.
+- `geometry/topology.py` and `geometry/df.py` use `shapely.STRtree` for topology checks, overlap info, and `get_neighbors`; `topology._fix_topology` sorts STRtree partners by positional ascending order to match the legacy `combinations` order.

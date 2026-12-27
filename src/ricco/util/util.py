@@ -5,10 +5,10 @@ import re
 import uuid
 import warnings
 from ast import literal_eval
+from collections.abc import Iterable
 from datetime import datetime
 from itertools import chain
 from itertools import groupby
-from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
@@ -155,7 +155,8 @@ def extract_num(string: str,
   Args:
     string: 输入的字符串
     num_type:  输出的数字类型，int/float/str，默认为str
-    method: 结果计算方法，对结果列表求最大/最小/平均/和等，numpy方法，默认返回列表本身
+    method: 结果计算方法，对结果列表求最大/最小/平均/和等，
+      numpy方法，默认返回列表本身
     join_list: 是否合并列表，默认FALSE
     ignore_pct: 是否忽略百分号，默认True
     multi_warning: 当有多个值的时候是否输出警告信息

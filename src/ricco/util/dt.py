@@ -10,7 +10,6 @@ from functools import wraps
 from dateutil.parser import ParserError
 from dateutil.parser import parse
 from dateutil.relativedelta import relativedelta
-from pandas._libs.tslibs.parsing import DateParseError
 
 from ..base import to_datetime
 from .decorator import check_null
@@ -35,7 +34,10 @@ def infer_format(string) -> str:
   """自动判断日期格式"""
   mapping = {
     # sep: .
-    r'^\d{4}\.([1-9]|0[1-9]|1[0-2])\.([1-9]|0[1-9]|[12][0-9]|3[01])$': '%Y.%m.%d',
+    (
+        r'^\d{4}\.([1-9]|0[1-9]|1[0-2])\.'
+        r'([1-9]|0[1-9]|[12][0-9]|3[01])$'
+    ): '%Y.%m.%d',
     r'^\d{4}\.([1-9]|0[1-9]|1[0-2])$': '%Y.%m',
     # sep: -
     r'^\d{4}-([1-9]|0[1-9]|1[0-2])-([1-9]|0[1-9]|[12][0-9]|3[01])$': '%Y-%m-%d',
@@ -44,8 +46,15 @@ def infer_format(string) -> str:
     r'^\d{4}/([1-9]|0[1-9]|1[0-2])/([1-9]|0[1-9]|[12][0-9]|3[01])$': '%Y/%m/%d',
     r'^\d{4}/([1-9]|0[1-9]|1[0-2])$': '%Y/%m',
     # sep: 年月日
-    r'^\d{4}年([1-9]|0[1-9]|1[0-2])月([1-9]|0[1-9]|[12][0-9]|3[01])日([1-9]|0[1-9]|1[0-9]|2[04])时$': '%Y年%m月%d日%H时',
-    r'^\d{4}年([1-9]|0[1-9]|1[0-2])月([1-9]|0[1-9]|[12][0-9]|3[01])日$': '%Y年%m月%d日',
+    (
+        r'^\d{4}年([1-9]|0[1-9]|1[0-2])月'
+        r'([1-9]|0[1-9]|[12][0-9]|3[01])日'
+        r'([1-9]|0[1-9]|1[0-9]|2[04])时$'
+    ): '%Y年%m月%d日%H时',
+    (
+        r'^\d{4}年([1-9]|0[1-9]|1[0-2])月'
+        r'([1-9]|0[1-9]|[12][0-9]|3[01])日$'
+    ): '%Y年%m月%d日',
     r'^\d{4}年([1-9]|0[1-9]|1[0-2])月$': '%Y年%m月',
     r'^\d{4}年$': '%Y年',
   }
@@ -64,7 +73,8 @@ def auto2date(string, errors='ignore'):
     if _errors == 'ignore':
       logging.warning(f'无法识别的日期格式："{string}"')
 
-  assert errors in ('ignore', 'raise'), 'errors参数错误，可选参数为ignore或raise'
+  assert errors in ('ignore', 'raise'), (
+      'errors参数错误，可选参数为ignore或raise')
   # 输入为日期格式时，直接返回
   if isinstance(string, (datetime, type_date)):
     return string
@@ -78,7 +88,7 @@ def auto2date(string, errors='ignore'):
     try:
       # 使用pandas解析日期
       return to_datetime(string, format='mixed').to_pydatetime()
-    except (DateParseError, ParserError):
+    except ValueError:
       # 使用自定义infer_format判断日期格式
       _format = infer_format(string)
       if _format != 'unknown':
@@ -131,9 +141,11 @@ class DT:
   DT日期类
 
   Args:
-    date: 初始化支持字符串、datetime.date和datetime.datetime格式作为基准日期。不指定时，默认基准日期今天。
+    date: 初始化支持字符串、datetime.date和datetime.datetime格式作为
+      基准日期。不指定时，默认基准日期今天。
     format: 当初始化为字符串时，需要输入format指定日期字符串格式。
-    dst_format: 可选。未指定时，类方法输出结果为datetime.date日期格式。指定dst_format时，输出结果为符合dst_format的字符串格式。
+    dst_format: 可选。未指定时，类方法输出结果为datetime.date日期格式。
+      指定dst_format时，输出结果为符合dst_format的字符串格式。
   """
 
   def __init__(self,
@@ -231,14 +243,16 @@ class DT2:
     """
     DT日期类
     Args:
-      date: 初始化支持字符串、datetime.date和datetime.datetime格式作为基准日期。不指定时，默认基准日期今天。
+      date: 初始化支持字符串、datetime.date和datetime.datetime格式作为
+        基准日期。不指定时，默认基准日期今天。
       date_format: 当初始化为字符串时，需要输入format指定日期字符串格式。
     Examples:
       today = '2024-01-31'
       上个月的第一天：
       DT(today).date_move(months=-1).first_day_of_this_month.get()
       --2023-12-01--(class 'datetime.date')
-      DT(today).date_move(months=-1).first_day_of_this_month.get(format='%Y %m %d')
+      DT(today).date_move(months=-1).first_day_of_this_month.get(
+          format='%Y %m %d')
       --2023 12 01--(class 'str')
     """
     if date:

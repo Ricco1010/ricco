@@ -1,6 +1,8 @@
 import os
 import tempfile
 
+import pytest
+
 from ricco.util.os import count_files
 from ricco.util.os import dir_iter
 from ricco.util.os import dir_iter_list
@@ -10,6 +12,7 @@ from ricco.util.os import ext
 from ricco.util.os import extension
 from ricco.util.os import fn
 from ricco.util.os import path_name
+from ricco.util.os import protect_dir
 from ricco.util.os import single_ext
 from ricco.util.os import split_path
 
@@ -81,3 +84,60 @@ def test_ensure_dirpath_exist():
     filepath = os.path.join(new_dir, 'test.txt')
     ensure_dirpath_exist(filepath)
     assert os.path.isdir(new_dir)
+
+
+def test_ensure_dir_oss_path():
+  assert ensure_dir('oss:///bucket/path') == 'oss:///bucket/path/'
+  assert ensure_dir('oss:///bucket/path/') == 'oss:///bucket/path/'
+  assert ensure_dir('/path') == '/path/'
+  assert ensure_dir('/path/') == '/path/'
+
+
+def test_ensure_dir_windows_path():
+  if os.sep != '\\':
+    return
+  assert ensure_dir('C:\\foo') == 'C:\\foo\\'
+  assert ensure_dir('C:\\foo\\') == 'C:\\foo\\'
+  assert ensure_dir('C:\\') == 'C:\\'
+
+
+def test_protect_dir_root():
+  with pytest.raises(ValueError, match='不可指定根目录'):
+    protect_dir('/')
+  root = os.path.abspath(os.sep)
+  with pytest.raises(ValueError, match='不可指定根目录'):
+    protect_dir(root)
+  if os.name == 'nt':
+    with pytest.raises(ValueError, match='不可指定根目录'):
+      protect_dir('C:\\')
+
+
+def test_protect_dir_regular_dir(tmp_path):
+  protect_dir(str(tmp_path))
+  protect_dir(str(tmp_path / 'not_exist'))
+
+
+def test_protect_dir_windows_system_dirs():
+  if os.name != 'nt':
+    return
+  system_dirs = [
+      'C:\\Windows',
+      'C:\\Program Files',
+      'C:\\Program Files (x86)',
+      'C:\\ProgramData',
+  ]
+  for path in system_dirs:
+    if os.path.isdir(path):
+      with pytest.raises(ValueError, match='系统目录下的文件不可删除'):
+        protect_dir(path)
+  with pytest.raises(ValueError, match='系统目录下的文件不可删除'):
+    protect_dir('C:/Windows')
+
+
+def test_protect_dir_unix_system_dirs():
+  if os.name == 'nt':
+    return
+  for path in ['/usr', '/etc', '/bin']:
+    if os.path.isdir(path):
+      with pytest.raises(ValueError, match='系统目录下的文件不可删除'):
+        protect_dir(path)

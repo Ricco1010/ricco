@@ -10,18 +10,53 @@ from datetime import timedelta
 from ..base import ensure_list
 
 
+def _is_subpath(path, parent):
+  """判断 path 是否为 parent 本身或位于 parent 目录下"""
+  path = os.path.normcase(os.path.normpath(os.path.abspath(path)))
+  parent = os.path.normcase(os.path.normpath(os.path.abspath(parent)))
+  if path == parent:
+    return True
+  if not parent.endswith(os.sep):
+    parent = f'{parent}{os.sep}'
+  return path.startswith(parent)
+
+
+def _windows_system_dirs():
+  """获取 Windows 系统目录列表"""
+  system_drive = os.environ.get('SystemDrive', 'C:')
+  system_drive = system_drive.rstrip('\\/').upper() or 'C:'
+  dirs = []
+  for drive in sorted({system_drive, 'C:'}):
+    dirs.extend([
+        f'{drive}\\Windows',
+        f'{drive}\\Program Files',
+        f'{drive}\\Program Files (x86)',
+        f'{drive}\\ProgramData',
+    ])
+  for key in ('SystemRoot', 'WINDIR'):
+    if os.environ.get(key):
+      dirs.append(os.environ[key])
+  return dirs
+
+
 def protect_dir(path):
   """检查路径是否为系统目录"""
-  if os.path.isdir(path):
-    if path == '/':
-      raise ValueError('不可指定根目录')
+  if not os.path.isdir(path):
+    return
+  abspath = os.path.abspath(path)
+  # 根目录：Unix的'/'以及Windows的盘符根目录（如'C:\\'）
+  if path == '/' or os.path.dirname(abspath) == abspath:
+    raise ValueError('不可指定根目录')
+  if os.name == 'nt':
+    dirs = _windows_system_dirs()
+  else:
     dirs = [
       '/bin', '/sbin', '/usr', '/etc', '/dev', '/Applications', '/Library',
       '/Network', '/System', '/Volumes', '/cores', '/private'
     ]
-    for pre in dirs:
-      if os.path.abspath(path).startswith(fr'{pre}'):
-        raise ValueError('系统目录下的文件不可删除')
+  for pre in dirs:
+    if _is_subpath(abspath, pre):
+      raise ValueError('系统目录下的文件不可删除')
 
 
 def ext(filepath):
@@ -54,8 +89,9 @@ def split_path(filepath, abspath=False):
 
 def ensure_dir(dirpath: str):
   """确保路径为文件夹格式（以斜杠“/”结尾）"""
-  if not dirpath.endswith('/'):
-    return dirpath + '/'
+  sep = '/' if '/' in dirpath or dirpath == '' else os.sep
+  if not dirpath.endswith(sep):
+    return dirpath + sep
   return dirpath
 
 

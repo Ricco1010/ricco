@@ -1,4 +1,3 @@
-import logging
 import math
 import warnings
 from datetime import datetime
@@ -68,7 +67,8 @@ def table2dict(df: pd.DataFrame,
     df:
     key_col: 生成key的列
     value_col: 生成value的列
-    orient: 生成dict的方式，默认 'dict',还有 ‘list’, ‘series’, ‘split’, ‘records’, ‘index’
+    orient: 生成dict的方式，默认 'dict',还有 ‘list’, ‘series’, ‘split’,
+      ‘records’, ‘index’
   """
   if not all([key_col, value_col]):
     columns = df.columns.tolist()
@@ -111,12 +111,16 @@ def update_df(df: pd.DataFrame,
     df: 待升级的数据集
     new_df: 用于更新的DataFrame
     on: （可选参数）用于判断更新哪些行的列
-    overwrite : （可选参数）控制如何处理原DataFrame在重叠位置上 **非空** 的值，默认为True
+    overwrite : （可选参数）控制如何处理原DataFrame在重叠位置上 **非空** 的值，
+      默认为True
       * True: 默认值；使用 `other` DataFrame中的值覆盖原DataFrame中相应位置的值.
       * False: 只更新原DataFrame中重叠位置数据为 *空* 的值.
-    errors: （可选参数）控制如何处理两个DataFrame同一位置都有值的行为，默认为 'ignore'
-      * 'ignore': 默认值；DataFrame类型 df和other在同一个cell位置都是非NA值，使用other中的值替换df中的值。
-      * 'raise': target和other都在同一位置包含非NA数据将抛出ValueError异常（'Data overlaps'）。
+    errors: （可选参数）控制如何处理两个DataFrame同一位置都有值的行为，
+      默认为 'ignore'
+      * 'ignore': 默认值；DataFrame类型 df和other在同一个cell位置都是非NA值，
+        使用other中的值替换df中的值。
+      * 'raise': target和other都在同一位置包含非NA数据将抛出ValueError异常
+        （'Data overlaps'）。
   """
   if on:
     df.set_index(on, inplace=True)
@@ -275,9 +279,10 @@ def expand_dict(df: pd.DataFrame, c_src: str):
 @timer()
 def expand_dict_silent(df: pd.DataFrame, c_src: str):
   """展开字典为多列"""
-  logging.warning(
+  warnings.warn(
+    'expand_dict_silent is deprecated, use expand_dict instead',
     DeprecationWarning,
-    'expand_dict_silent is deprecated, use expand_dict instead'
+    stacklevel=2,
   )
   return expand_dict(df, c_src)
 
@@ -596,7 +601,8 @@ def shift_data(
   return df
 
 
-def change_detail(df_left, df_right, c_key, columns=None, suffixes=("_left", "_right")):
+def change_detail(df_left, df_right, c_key, columns=None,
+                  suffixes=("_left", "_right")):
   """
   对比两个dataframe，并返回对比结果
 

@@ -33,11 +33,13 @@ def get_bd_region(start_level='区县') -> pd.DataFrame:
     '省份': df_prov.copy()
   }
 
-  for i, l in enumerate(levels[:-1]):
-    _df = df[df['level_type'] == l]
+  for i, level in enumerate(levels[:-1]):
+    _df = df[df['level_type'] == level]
     _df = _df[['id', 'name', 'short_name', 'parent_id']]
-    _df.columns = [f'{l}id', f'{l}名称', f'{l}简称', f'{levels[i + 1]}id']
-    dfs[l] = _df.copy()
+    _df.columns = [
+        f'{level}id', f'{level}名称', f'{level}简称', f'{levels[i + 1]}id'
+    ]
+    dfs[level] = _df.copy()
 
   df_res = dfs[levels[0]]
   for i in range(len(levels) - 1):
