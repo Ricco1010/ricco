@@ -19,8 +19,6 @@ ricco 文档
    geocode
    coord_trans
    geometry
-   stat
-   data_reporter
    decorator
 
 

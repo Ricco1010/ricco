@@ -87,8 +87,6 @@
 <li class="toctree-l1"><a class="reference internal" href="geocode.html">Geocoding</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coord_trans.html">坐标转换</a></li>
 <li class="toctree-l1"><a class="reference internal" href="geometry.html">地理处理</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stat.html">统计分析</a></li>
-<li class="toctree-l1"><a class="reference internal" href="data_reporter.html">数据报告</a></li>
 <li class="toctree-l1"><a class="reference internal" href="decorator.html">装饰器</a></li>
 </ul>
 
@@ -154,7 +152,7 @@
 </dd></dl>
 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;/path/test.csv&#39;</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'/path/test.csv'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -192,7 +190,7 @@
 </dd></dl>
 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf_by_dir</span>
-<span class="n">df</span> <span class="o">=</span> <span class="n">rdf_by_dir</span><span class="p">(</span><span class="s1">&#39;/path_dir/&#39;</span><span class="p">,</span> <span class="n">exts</span><span class="o">=</span><span class="p">[</span><span class="s1">&#39;.csv&#39;</span><span class="p">])</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">rdf_by_dir</span><span class="p">(</span><span class="s1">'/path_dir/'</span><span class="p">,</span> <span class="n">exts</span><span class="o">=</span><span class="p">[</span><span class="s1">'.csv'</span><span class="p">])</span>
 </pre></div>
 </div>
 </section>
@@ -224,7 +222,7 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_file</span>
 <span class="n">df</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
-<span class="n">to_file</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s1">&#39;/path/test.csv&#39;</span><span class="p">)</span>
+<span class="n">to_file</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="s1">'/path/test.csv'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -256,8 +254,8 @@
 </dd></dl>
 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">split2x</span>
-<span class="n">split2x</span><span class="p">(</span><span class="s1">&#39;/path/test.csv&#39;</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-<span class="n">split2x</span><span class="p">(</span><span class="s1">&#39;/path/test.csv&#39;</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">split2x</span><span class="p">(</span><span class="s1">'/path/test.csv'</span><span class="p">,</span> <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="n">split2x</span><span class="p">(</span><span class="s1">'/path/test.csv'</span><span class="p">,</span> <span class="n">parts</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -277,7 +275,8 @@
 <li><p><strong>from_dir</strong> -- 读取的目录</p></li>
 <li><p><strong>to_dir</strong> -- 保存的目录</p></li>
 <li><p><strong>from_ext</strong> -- 读取的扩展名，默认为None，全部读取</p></li>
-<li><p><strong>to_ext</strong> -- 保存的扩展名，默认为None，若读取文件的扩展名唯一，则使用读文文件的扩展名，反之需要指定</p></li>
+<li><p><strong>to_ext</strong> -- 保存的扩展名，默认为None，若读取文件的扩展名唯一，
+则使用读文文件的扩展名，反之需要指定</p></li>
 <li><p><strong>chunksize</strong> -- 每个文件的大小</p></li>
 <li><p><strong>func</strong> -- 自定义处理函数</p></li>
 <li><p><strong>log</strong> -- 是否打印日志</p></li>
@@ -291,12 +290,12 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="n">df</span><span class="p">):</span>
   <span class="k">return</span> <span class="n">df</span>
 
-<span class="c1"># 将&#39;/path_dir/&#39;中的文件，拆分为大小为1000的 csv 文件，并保存在&#39;/path_dir_to/&#39;目录下，</span>
-<span class="c1"># 处理过程中调用 &#39;process&#39; 方法进行处理</span>
+<span class="c1"># 将'/path_dir/'中的文件，拆分为大小为1000的 csv 文件，并保存在'/path_dir_to/'目录下，</span>
+<span class="c1"># 处理过程中调用 'process' 方法进行处理</span>
 <span class="n">reshape_files</span><span class="p">(</span>
-    <span class="n">from_dir</span><span class="o">=</span><span class="s1">&#39;/path_dir/&#39;</span><span class="p">,</span>
-    <span class="n">to_dir</span><span class="o">=</span><span class="s1">&#39;/path_dir_to/&#39;</span><span class="p">,</span>
-    <span class="n">to_ext</span><span class="o">=</span><span class="s1">&#39;.csv&#39;</span><span class="p">,</span>
+    <span class="n">from_dir</span><span class="o">=</span><span class="s1">'/path_dir/'</span><span class="p">,</span>
+    <span class="n">to_dir</span><span class="o">=</span><span class="s1">'/path_dir_to/'</span><span class="p">,</span>
+    <span class="n">to_ext</span><span class="o">=</span><span class="s1">'.csv'</span><span class="p">,</span>
     <span class="n">chunksize</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
     <span class="n">func</span><span class="o">=</span><span class="n">process</span><span class="p">,</span>
 <span class="p">)</span>
@@ -329,7 +328,7 @@
 
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_to_x</span>
 <span class="c1"># 将csv转为Excel文件，保存在相同目录下</span>
-<span class="n">file_to_x</span><span class="p">(</span><span class="s1">&#39;/path/test.csv&#39;</span><span class="p">,</span> <span class="n">to_ext</span><span class="o">=</span><span class="s1">&#39;.xlsx&#39;</span><span class="p">)</span>
+<span class="n">file_to_x</span><span class="p">(</span><span class="s1">'/path/test.csv'</span><span class="p">,</span> <span class="n">to_ext</span><span class="o">=</span><span class="s1">'.xlsx'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -351,7 +350,7 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">auto2shapely</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;./test.csv&#39;</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'./test.csv'</span><span class="p">)</span>
 <span class="n">auto2shapely</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>  <span class="c1"># Return: GeoDataframe</span>
 </pre></div>
 </div>
@@ -376,9 +375,9 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">shapely2x</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;./test.csv&#39;</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'./test.csv'</span><span class="p">)</span>
 <span class="c1"># 转为wkb格式的Dataframe</span>
-<span class="n">shapely2x</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">geometry_format</span><span class="o">=</span><span class="s1">&#39;wkb&#39;</span><span class="p">)</span>
+<span class="n">shapely2x</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">geometry_format</span><span class="o">=</span><span class="s1">'wkb'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -402,9 +401,9 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">auto2x</span>
 
-<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;./test.csv&#39;</span><span class="p">)</span>
+<span class="n">df</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'./test.csv'</span><span class="p">)</span>
 <span class="c1"># 转为wkb格式的Dataframe</span>
-<span class="n">auto2x</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">geometry_format</span><span class="o">=</span><span class="s1">&#39;wkb&#39;</span><span class="p">)</span>
+<span class="n">auto2x</span><span class="p">(</span><span class="n">df</span><span class="p">,</span> <span class="n">geometry_format</span><span class="o">=</span><span class="s1">'wkb'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -426,7 +425,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 输入的GeomDataFrame格式的数据</p></li>
 <li><p><strong>epsg</strong> -- epsg code, 第一优先级</p></li>
-<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取</p></li>
+<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+若二者都为空则根据经纬度获取</p></li>
 <li><p><strong>crs</strong> -- 投影坐标系，第二优先级</p></li>
 <li><p><strong>c_geometry</strong> -- geometry的列名</p></li>
 </ul>
@@ -443,7 +443,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 输入的GeomDataFrame格式的数据</p></li>
 <li><p><strong>epsg</strong> -- epsg code, 第一优先级</p></li>
-<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取</p></li>
+<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+若二者都为空则根据经纬度获取</p></li>
 <li><p><strong>crs</strong> -- 投影坐标系，第二优先级</p></li>
 </ul>
 </dd>
@@ -466,7 +467,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 要计算的面数据</p></li>
 <li><p><strong>c_dst</strong> -- 输出面积的列名，默认为“area”</p></li>
-<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取</p></li>
+<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，
+默认会根据经度中位数获取</p></li>
 <li><p><strong>decimals</strong> -- 要保留的小数位数</p></li>
 </ul>
 </dd>
@@ -492,7 +494,8 @@
 <li><p><strong>df_poi</strong> -- 被统计的数据集</p></li>
 <li><p><strong>c_count</strong> -- 计数列字段名，默认“count”</p></li>
 <li><p><strong>c_min_distance</strong> -- 最短距离字段名，默认“min_distance”</p></li>
-<li><p><strong>agg</strong> -- 计算 df_poi 中的其他字段，格式如: {'面积': ['sum', 'mean']}，即计算面积的和、均值</p></li>
+<li><p><strong>agg</strong> -- 计算 df_poi 中的其他字段，格式如:
+{'面积': ['sum', 'mean']}，即计算面积的和、均值</p></li>
 <li><p><strong>limit</strong> -- 限制符合条件的 df_poi 中的个数，由近及远</p></li>
 <li><p><strong>r</strong> -- 限制查询半径</p></li>
 <li><p><strong>keep_origin</strong> -- 是否保留匹配后原始的索引信息</p></li>
@@ -515,7 +518,8 @@
 <li><p><strong>df</strong></p></li>
 <li><p><strong>df_target</strong></p></li>
 <li><p><strong>c_dst</strong> -- 输出最短距离的列名，默认为“min_distance”</p></li>
-<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取</p></li>
+<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，
+默认会根据经度中位数获取</p></li>
 <li><p><strong>r</strong> -- 限制查询半径</p></li>
 </ul>
 </dd>
@@ -539,10 +543,12 @@
 <li><p><strong>df</strong> -- pd.DataFrame, 包含地理信息的DataFrame</p></li>
 <li><p><strong>radius</strong> -- numeric, 缓冲区半径（单位米）</p></li>
 <li><p><strong>city</strong> -- str, 可选, 投影城市，可提高数据精度</p></li>
-<li><p><strong>geo_type</strong> -- str, 地理数据类型，可选point, line或polygon(包括multipolygon)，默认point</p></li>
+<li><p><strong>geo_type</strong> -- str, 地理数据类型，可选point, line或polygon
+(包括multipolygon)，默认point</p></li>
 <li><p><strong>geometry</strong> -- str, geometry字段名，默认&quot;geometry&quot;</p></li>
 <li><p><strong>buffer_geometry</strong> -- 输出的缓冲区geometry字段名，默认&quot;buffer_geometry&quot;</p></li>
-<li><p><strong>geo_format</strong> -- str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,geojson，默认wkb</p></li>
+<li><p><strong>geo_format</strong> -- str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,
+geojson，默认wkb</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回<span class="colon">:</span></dt>
@@ -568,7 +574,8 @@
 <li><p><strong>df</strong> -- 点数据dataframe;</p></li>
 <li><p><strong>polygon_df</strong> -- 面数据dataframe;</p></li>
 <li><p><strong>by</strong> -- 空间统计单位字段；</p></li>
-<li><p><strong>agg</strong> -- 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。如{'poi':'sum'};</p></li>
+<li><p><strong>agg</strong> -- 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。
+如{'poi':'sum'};</p></li>
 <li><p><strong>c_polygon_geometry</strong> -- 面数据geometry字段名，默认&quot;geometry&quot;;</p></li>
 </ul>
 </dd>
@@ -609,11 +616,11 @@
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">rdf</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ricco</span><span class="w"> </span><span class="kn">import</span> <span class="n">mark_tags_v2</span>
 
-<span class="n">df_poi</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;./poi.csv&#39;</span><span class="p">)</span>
-<span class="n">df_plate</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">&#39;./plate.csv&#39;</span><span class="p">)</span>
+<span class="n">df_poi</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'./poi.csv'</span><span class="p">)</span>
+<span class="n">df_plate</span> <span class="o">=</span> <span class="n">rdf</span><span class="p">(</span><span class="s1">'./plate.csv'</span><span class="p">)</span>
 
 <span class="c1"># 给POI数据打上plate_name的标签</span>
-<span class="n">mark_tags_v2</span><span class="p">(</span><span class="n">df_poi</span><span class="p">,</span> <span class="n">df_plate</span><span class="p">,</span> <span class="n">col_list</span><span class="o">=</span><span class="s1">&#39;plate_name&#39;</span><span class="p">)</span>
+<span class="n">mark_tags_v2</span><span class="p">(</span><span class="n">df_poi</span><span class="p">,</span> <span class="n">df_plate</span><span class="p">,</span> <span class="n">col_list</span><span class="o">=</span><span class="s1">'plate_name'</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

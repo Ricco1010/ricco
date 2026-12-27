@@ -148,8 +148,6 @@
 <li class="toctree-l1"><a class="reference internal" href="geocode.html">Geocoding</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coord_trans.html">坐标转换</a></li>
 <li class="toctree-l1"><a class="reference internal" href="geometry.html">地理处理</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stat.html">统计分析</a></li>
-<li class="toctree-l1"><a class="reference internal" href="data_reporter.html">数据报告</a></li>
 <li class="toctree-l1"><a class="reference internal" href="decorator.html">装饰器</a></li>
 </ul>
 
@@ -189,7 +187,7 @@
 <td><p>从中gdf_dict读取数据以及文件夹名称,并构造文件夹层级,按照指定层级合并所 有数据,并打上层级标签</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ricco.etl.extract.kml_df_create_level" title="ricco.etl.extract.kml_df_create_level"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kml_df_create_level</span></code></a>(gdf_dict)</p></td>
-<td><p>读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨文件夹层级</p></td>
+<td><p>读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨 文件夹层级</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ricco.etl.extract.rdf" title="ricco.etl.extract.rdf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rdf</span></code></a>(file_path, *[, sheet_name, ...])</p></td>
 <td><p>常用文件读取函数，支持 .csv/.xlsx/.xls/.shp/.parquet/.pickle/.feather/.kml/.ovkml/ .geojson/.shp/.json等</p></td>
@@ -236,7 +234,8 @@
 有数据,并打上层级标签</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>gdf_dict</strong> -- GeoDataFrame组成的字典，key为文件夹名称, value为对应数据：{level: gpd.GeoDataFrame}</p>
+<dd class="field-odd"><p><strong>gdf_dict</strong> -- GeoDataFrame组成的字典，key为文件夹名称,
+value为对应数据：{level: gpd.GeoDataFrame}</p>
 </dd>
 </dl>
 </dd></dl>
@@ -244,7 +243,8 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="ricco.etl.extract.kml_df_create_level">
 <span class="sig-prename descclassname"><span class="pre">ricco.etl.extract.</span></span><span class="sig-name descname"><span class="pre">kml_df_create_level</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gdf_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#ricco.etl.extract.kml_df_create_level" title="链接到此定义。"></a></dt>
-<dd><p>读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨文件夹层级</p>
+<dd><p>读取 dict {level: gpd.GeoDataFrame} 字典, 并根据[name]列包含关系提取分辨
+文件夹层级</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>gdf_dict</strong> -- {dict} {level: gpd.GeoDataFrame} key为文件夹名称, value为对应数据</p>
@@ -806,7 +806,8 @@
 <li><p><strong>df</strong></p></li>
 <li><p><strong>key_col</strong> -- 生成key的列</p></li>
 <li><p><strong>value_col</strong> -- 生成value的列</p></li>
-<li><p><strong>orient</strong> -- 生成dict的方式，默认 'dict',还有 ‘list’, ‘series’, ‘split’, ‘records’, ‘index’</p></li>
+<li><p><strong>orient</strong> -- 生成dict的方式，默认 'dict',还有 ‘list’, ‘series’, ‘split’,
+‘records’, ‘index’</p></li>
 </ul>
 </dd>
 </dl>
@@ -822,12 +823,21 @@
 <li><p><strong>df</strong> -- 待升级的数据集</p></li>
 <li><p><strong>new_df</strong> -- 用于更新的DataFrame</p></li>
 <li><p><strong>on</strong> -- （可选参数）用于判断更新哪些行的列</p></li>
-<li><p><strong>overwrite</strong> -- （可选参数）控制如何处理原DataFrame在重叠位置上 <strong>非空</strong> 的值，默认为True
+<li><p><strong>overwrite</strong> -- （可选参数）控制如何处理原DataFrame在重叠位置上 <strong>非空</strong> 的值，
+默认为True
 * True: 默认值；使用 <cite>other</cite> DataFrame中的值覆盖原DataFrame中相应位置的值.
 * False: 只更新原DataFrame中重叠位置数据为 <em>空</em> 的值.</p></li>
-<li><p><strong>errors</strong> -- （可选参数）控制如何处理两个DataFrame同一位置都有值的行为，默认为 'ignore'
-* 'ignore': 默认值；DataFrame类型 df和other在同一个cell位置都是非NA值，使用other中的值替换df中的值。
-* 'raise': target和other都在同一位置包含非NA数据将抛出ValueError异常（'Data overlaps'）。</p></li>
+<li><p><strong>errors</strong> -- <p>（可选参数）控制如何处理两个DataFrame同一位置都有值的行为，
+默认为 'ignore'
+* 'ignore': 默认值；DataFrame类型 df和other在同一个cell位置都是非NA值，</p>
+<blockquote>
+<div><p>使用other中的值替换df中的值。</p>
+</div></blockquote>
+<ul>
+<li><p>'raise': target和other都在同一位置包含非NA数据将抛出ValueError异常
+（'Data overlaps'）。</p></li>
+</ul>
+</p></li>
 </ul>
 </dd>
 </dl>
@@ -875,7 +885,8 @@
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>data</strong> -- 要写入的数据列表或字典，如果传入的为字典，在缺少文件的情况下会先写入key为表头</p></li>
+<li><p><strong>data</strong> -- 要写入的数据列表或字典，如果传入的为字典，在缺少文件的情况下
+会先写入key为表头</p></li>
 <li><p><strong>filepath</strong> -- 文件名</p></li>
 </ul>
 </dd>
@@ -1046,7 +1057,8 @@
 <li><p><strong>from_dir</strong> -- 读取的目录</p></li>
 <li><p><strong>to_dir</strong> -- 保存的目录</p></li>
 <li><p><strong>from_ext</strong> -- 读取的扩展名，默认为None，全部读取</p></li>
-<li><p><strong>to_ext</strong> -- 保存的扩展名，默认为None，若读取文件的扩展名唯一，则使用读文文件的扩展名，反之需要指定</p></li>
+<li><p><strong>to_ext</strong> -- 保存的扩展名，默认为None，若读取文件的扩展名唯一，
+则使用读文文件的扩展名，反之需要指定</p></li>
 <li><p><strong>chunksize</strong> -- 每个文件的大小</p></li>
 <li><p><strong>func</strong> -- 自定义处理函数</p></li>
 <li><p><strong>log</strong> -- 是否打印日志</p></li>

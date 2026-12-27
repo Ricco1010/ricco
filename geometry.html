@@ -24,7 +24,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="索引" href="genindex.html" />
     <link rel="search" title="搜索" href="search.html" />
-    <link rel="next" title="统计分析" href="stat.html" />
+    <link rel="next" title="装饰器" href="decorator.html" />
     <link rel="prev" title="坐标转换" href="coord_trans.html" /> 
 </head>
 
@@ -143,8 +143,6 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="stat.html">统计分析</a></li>
-<li class="toctree-l1"><a class="reference internal" href="data_reporter.html">数据报告</a></li>
 <li class="toctree-l1"><a class="reference internal" href="decorator.html">装饰器</a></li>
 </ul>
 
@@ -523,8 +521,8 @@
 </dd>
 </dl>
 <p class="rubric">示例</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ss</span> <span class="o">=</span> <span class="s1">&#39;121.4737,31.2304; 121.4740,31.2304; 121.4740,31.2307&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">text2shapely</span><span class="p">(</span><span class="n">ss</span><span class="p">,</span> <span class="n">geometry_type</span><span class="o">=</span><span class="s1">&#39;line&#39;</span><span class="p">,</span> <span class="n">point_sep</span><span class="o">=</span><span class="s1">&#39;;&#39;</span><span class="p">,</span> <span class="n">lnglat_sep</span><span class="o">=</span><span class="s1">&#39;,&#39;</span><span class="p">)</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ss</span> <span class="o">=</span> <span class="s1">'121.4737,31.2304; 121.4740,31.2304; 121.4740,31.2307'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">text2shapely</span><span class="p">(</span><span class="n">ss</span><span class="p">,</span> <span class="n">geometry_type</span><span class="o">=</span><span class="s1">'line'</span><span class="p">,</span> <span class="n">point_sep</span><span class="o">=</span><span class="s1">';'</span><span class="p">,</span> <span class="n">lnglat_sep</span><span class="o">=</span><span class="s1">','</span><span class="p">)</span>
 <span class="go">MULTILINESTRING ((121.4737 31.2304, 121.474 31.2304, 121.474 31.2307))</span>
 </pre></div>
 </div>
@@ -701,10 +699,12 @@
 <li><p><strong>df</strong> -- pd.DataFrame, 包含地理信息的DataFrame</p></li>
 <li><p><strong>radius</strong> -- numeric, 缓冲区半径（单位米）</p></li>
 <li><p><strong>city</strong> -- str, 可选, 投影城市，可提高数据精度</p></li>
-<li><p><strong>geo_type</strong> -- str, 地理数据类型，可选point, line或polygon(包括multipolygon)，默认point</p></li>
+<li><p><strong>geo_type</strong> -- str, 地理数据类型，可选point, line或polygon
+(包括multipolygon)，默认point</p></li>
 <li><p><strong>geometry</strong> -- str, geometry字段名，默认&quot;geometry&quot;</p></li>
 <li><p><strong>buffer_geometry</strong> -- 输出的缓冲区geometry字段名，默认&quot;buffer_geometry&quot;</p></li>
-<li><p><strong>geo_format</strong> -- str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,geojson，默认wkb</p></li>
+<li><p><strong>geo_format</strong> -- str, 输出的缓冲区geometry格式，支持wkb,wkt,shapely,
+geojson，默认wkb</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回<span class="colon">:</span></dt>
@@ -778,7 +778,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 要计算的面数据</p></li>
 <li><p><strong>c_dst</strong> -- 输出面积的列名，默认为“area”</p></li>
-<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取</p></li>
+<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，
+默认会根据经度中位数获取</p></li>
 <li><p><strong>decimals</strong> -- 要保留的小数位数</p></li>
 </ul>
 </dd>
@@ -873,7 +874,8 @@
 <li><p><strong>df_poi</strong> -- 被统计的数据集</p></li>
 <li><p><strong>c_count</strong> -- 计数列字段名，默认“count”</p></li>
 <li><p><strong>c_min_distance</strong> -- 最短距离字段名，默认“min_distance”</p></li>
-<li><p><strong>agg</strong> -- 计算 df_poi 中的其他字段，格式如: {'面积': ['sum', 'mean']}，即计算面积的和、均值</p></li>
+<li><p><strong>agg</strong> -- 计算 df_poi 中的其他字段，格式如:
+{'面积': ['sum', 'mean']}，即计算面积的和、均值</p></li>
 <li><p><strong>limit</strong> -- 限制符合条件的 df_poi 中的个数，由近及远</p></li>
 <li><p><strong>r</strong> -- 限制查询半径</p></li>
 <li><p><strong>keep_origin</strong> -- 是否保留匹配后原始的索引信息</p></li>
@@ -896,7 +898,8 @@
 <li><p><strong>df</strong></p></li>
 <li><p><strong>df_target</strong></p></li>
 <li><p><strong>c_dst</strong> -- 输出最短距离的列名，默认为“min_distance”</p></li>
-<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，默认会根据经度中位数获取</p></li>
+<li><p><strong>epsg</strong> -- 对于跨时区或不在同一个城市的可以指定epsg code，
+默认会根据经度中位数获取</p></li>
 <li><p><strong>r</strong> -- 限制查询半径</p></li>
 </ul>
 </dd>
@@ -918,7 +921,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 输入的GeomDataFrame格式的数据</p></li>
 <li><p><strong>epsg</strong> -- epsg code, 第一优先级</p></li>
-<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取</p></li>
+<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+若二者都为空则根据经纬度获取</p></li>
 <li><p><strong>crs</strong> -- 投影坐标系，第二优先级</p></li>
 <li><p><strong>c_geometry</strong> -- geometry的列名</p></li>
 </ul>
@@ -935,7 +939,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 输入的GeomDataFrame格式的数据</p></li>
 <li><p><strong>epsg</strong> -- epsg code, 第一优先级</p></li>
-<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，若二者都为空则根据经纬度获取</p></li>
+<li><p><strong>city</strong> -- 城市名称，未传入epsg的情况下将通过城市名称获取epsg，
+若二者都为空则根据经纬度获取</p></li>
 <li><p><strong>crs</strong> -- 投影坐标系，第二优先级</p></li>
 </ul>
 </dd>
@@ -1011,7 +1016,8 @@
 <li><p><strong>df</strong> -- 点数据dataframe;</p></li>
 <li><p><strong>polygon_df</strong> -- 面数据dataframe;</p></li>
 <li><p><strong>by</strong> -- 空间统计单位字段；</p></li>
-<li><p><strong>agg</strong> -- 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。如{'poi':'sum'};</p></li>
+<li><p><strong>agg</strong> -- 空间统计操作。格式为{'被统计字段名': '操作名', ...}的字典。
+如{'poi':'sum'};</p></li>
 <li><p><strong>c_polygon_geometry</strong> -- 面数据geometry字段名，默认&quot;geometry&quot;;</p></li>
 </ul>
 </dd>
@@ -1101,7 +1107,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>df</strong> -- 需要进行拓扑修复的GeoDataFrame</p></li>
 <li><p><strong>c_geometry</strong> -- geometry列列名</p></li>
-<li><p><strong>fill_intersects</strong> -- 是否填满相交的区域，如果为True的话，两个面相交的区域会随机分配到其中一个面内</p></li>
+<li><p><strong>fill_intersects</strong> -- 是否填满相交的区域，如果为True的话，
+两个面相交的区域会随机分配到其中一个面内</p></li>
 <li><p><strong>keep_contains</strong> -- fill_intersects为True时才有效，即是否强制保留被包含的面</p></li>
 </ul>
 </dd>
@@ -1143,7 +1150,7 @@
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="页脚">
         <a href="coord_trans.html" class="btn btn-neutral float-left" title="坐标转换" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
-        <a href="stat.html" class="btn btn-neutral float-right" title="统计分析" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="decorator.html" class="btn btn-neutral float-right" title="装饰器" accesskey="n" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

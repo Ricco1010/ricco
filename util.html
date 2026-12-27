@@ -255,28 +255,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#ricco.util.kdtree.kdtree_query_radius"><code class="docutils literal notranslate"><span class="pre">kdtree_query_radius()</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#module-ricco.util.docx">Word文档处理</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#ricco.util.docx.Docx"><code class="docutils literal notranslate"><span class="pre">Docx</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_bullet_list"><code class="docutils literal notranslate"><span class="pre">Docx.add_bullet_list()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_hist_from_data"><code class="docutils literal notranslate"><span class="pre">Docx.add_hist_from_data()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_intense_quote"><code class="docutils literal notranslate"><span class="pre">Docx.add_intense_quote()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_normal_p"><code class="docutils literal notranslate"><span class="pre">Docx.add_normal_p()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_order_list"><code class="docutils literal notranslate"><span class="pre">Docx.add_order_list()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_paragraph_color"><code class="docutils literal notranslate"><span class="pre">Docx.add_paragraph_color()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_paragraph_red"><code class="docutils literal notranslate"><span class="pre">Docx.add_paragraph_red()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_table_from_df"><code class="docutils literal notranslate"><span class="pre">Docx.add_table_from_df()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title"><code class="docutils literal notranslate"><span class="pre">Docx.add_title()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title_0"><code class="docutils literal notranslate"><span class="pre">Docx.add_title_0()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title_1"><code class="docutils literal notranslate"><span class="pre">Docx.add_title_1()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title_2"><code class="docutils literal notranslate"><span class="pre">Docx.add_title_2()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title_3"><code class="docutils literal notranslate"><span class="pre">Docx.add_title_3()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.add_title_4"><code class="docutils literal notranslate"><span class="pre">Docx.add_title_4()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.save"><code class="docutils literal notranslate"><span class="pre">Docx.save()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#ricco.util.docx.Docx.set_default_style"><code class="docutils literal notranslate"><span class="pre">Docx.set_default_style()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
 <li class="toctree-l2"><a class="reference internal" href="#module-ricco.util.media">多媒体文件处理</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#ricco.util.media.get_mp3_metadata"><code class="docutils literal notranslate"><span class="pre">get_mp3_metadata()</span></code></a></li>
 </ul>
@@ -288,8 +266,6 @@
 <li class="toctree-l1"><a class="reference internal" href="geocode.html">Geocoding</a></li>
 <li class="toctree-l1"><a class="reference internal" href="coord_trans.html">坐标转换</a></li>
 <li class="toctree-l1"><a class="reference internal" href="geometry.html">地理处理</a></li>
-<li class="toctree-l1"><a class="reference internal" href="stat.html">统计分析</a></li>
-<li class="toctree-l1"><a class="reference internal" href="data_reporter.html">数据报告</a></li>
 <li class="toctree-l1"><a class="reference internal" href="decorator.html">装饰器</a></li>
 </ul>
 
@@ -367,8 +343,8 @@
 <span class="sig-prename descclassname"><span class="pre">ricco.base.</span></span><span class="sig-name descname"><span class="pre">ensure_ext</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ext</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.base.ensure_ext" title="链接到此定义。"></a></dt>
 <dd><p>规范文件扩展名，保持扩展名为点(.)开头</p>
 <p class="rubric">示例</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ensure_ext</span><span class="p">(</span><span class="s1">&#39;csv&#39;</span><span class="p">)</span>
-<span class="go">&#39;.csv&#39;</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ensure_ext</span><span class="p">(</span><span class="s1">'csv'</span><span class="p">)</span>
+<span class="go">'.csv'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -411,11 +387,11 @@
 <dd><p>将秒转为时间描述</p>
 <p class="rubric">示例</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">second_to_desc</span><span class="p">(</span><span class="mi">123</span><span class="p">)</span>
-<span class="go">&#39;2m 3s&#39;</span>
+<span class="go">'2m 3s'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">second_to_desc</span><span class="p">(</span><span class="mi">1234</span><span class="p">)</span>
-<span class="go">&#39;20m 40s&#39;</span>
+<span class="go">'20m 40s'</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">second_to_desc</span><span class="p">(</span><span class="mi">123456</span><span class="p">)</span>
-<span class="go">&#39;1d 10h 17m 36s&#39;</span>
+<span class="go">'1d 10h 17m 36s'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -619,7 +595,8 @@
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>string</strong> -- 输入的字符串</p></li>
 <li><p><strong>num_type</strong> -- 输出的数字类型，int/float/str，默认为str</p></li>
-<li><p><strong>method</strong> -- 结果计算方法，对结果列表求最大/最小/平均/和等，numpy方法，默认返回列表本身</p></li>
+<li><p><strong>method</strong> -- 结果计算方法，对结果列表求最大/最小/平均/和等，
+numpy方法，默认返回列表本身</p></li>
 <li><p><strong>join_list</strong> -- 是否合并列表，默认FALSE</p></li>
 <li><p><strong>ignore_pct</strong> -- 是否忽略百分号，默认True</p></li>
 <li><p><strong>multi_warning</strong> -- 当有多个值的时候是否输出警告信息</p></li>
@@ -931,10 +908,10 @@
 </dd>
 </dl>
 <p class="rubric">示例</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">union_str_v2</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">&#39;-&#39;</span><span class="p">)</span>
-<span class="go">&#39;a-b&#39;</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">union_str_v2</span><span class="p">(</span><span class="s1">&#39;a&#39;</span><span class="p">,</span> <span class="s1">&#39;b&#39;</span><span class="p">,</span> <span class="s1">&#39;c&#39;</span><span class="p">)</span>
-<span class="go">&#39;abc&#39;</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">union_str_v2</span><span class="p">(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">,</span> <span class="n">sep</span><span class="o">=</span><span class="s1">'-'</span><span class="p">)</span>
+<span class="go">'a-b'</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">union_str_v2</span><span class="p">(</span><span class="s1">'a'</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">,</span> <span class="s1">'c'</span><span class="p">)</span>
+<span class="go">'abc'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -981,9 +958,11 @@
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>date</strong> -- 初始化支持字符串、datetime.date和datetime.datetime格式作为基准日期。不指定时，默认基准日期今天。</p></li>
+<li><p><strong>date</strong> -- 初始化支持字符串、datetime.date和datetime.datetime格式作为
+基准日期。不指定时，默认基准日期今天。</p></li>
 <li><p><strong>format</strong> -- 当初始化为字符串时，需要输入format指定日期字符串格式。</p></li>
-<li><p><strong>dst_format</strong> -- 可选。未指定时，类方法输出结果为datetime.date日期格式。指定dst_format时，输出结果为符合dst_format的字符串格式。</p></li>
+<li><p><strong>dst_format</strong> -- 可选。未指定时，类方法输出结果为datetime.date日期格式。
+指定dst_format时，输出结果为符合dst_format的字符串格式。</p></li>
 </ul>
 </dd>
 </dl>
@@ -1552,8 +1531,8 @@
 </dd>
 </dl>
 <p class="rubric">示例</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">drop_repeat_string</span><span class="p">(</span><span class="s1">&#39;上海市上海市杨浦区&#39;</span><span class="p">)</span>
-<span class="go">&#39;上海市杨浦区&#39;</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">drop_repeat_string</span><span class="p">(</span><span class="s1">'上海市上海市杨浦区'</span><span class="p">)</span>
+<span class="go">'上海市杨浦区'</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -2287,172 +2266,6 @@
 </ul>
 </dd>
 </dl>
-</dd></dl>
-
-</section>
-<section id="module-ricco.util.docx">
-<span id="word"></span><h2>Word文档处理<a class="headerlink" href="#module-ricco.util.docx" title="链接到此标题。"></a></h2>
-<p><strong>Classes:</strong></p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx" title="ricco.util.docx.Docx"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Docx</span></code></a>()</p></td>
-<td><p></p></td>
-</tr>
-</tbody>
-</table>
-<dl class="py class">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ricco.util.docx.</span></span><span class="sig-name descname"><span class="pre">Docx</span></span><a class="headerlink" href="#ricco.util.docx.Docx" title="链接到此定义。"></a></dt>
-<dd><p>基类：<code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p><strong>Methods:</strong></p>
-<table class="autosummary longtable docutils align-default">
-<tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_bullet_list" title="ricco.util.docx.Docx.add_bullet_list"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_bullet_list</span></code></a>(text)</p></td>
-<td><p>添加无序列表</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_hist_from_data" title="ricco.util.docx.Docx.add_hist_from_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_hist_from_data</span></code></a>(data[, newline])</p></td>
-<td><p>通过数据生成并添加直方图</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_intense_quote" title="ricco.util.docx.Docx.add_intense_quote"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_intense_quote</span></code></a>(text)</p></td>
-<td><p>添加高亮段落</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_normal_p" title="ricco.util.docx.Docx.add_normal_p"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_normal_p</span></code></a>(text)</p></td>
-<td><p>添加普通段落</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_order_list" title="ricco.util.docx.Docx.add_order_list"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_order_list</span></code></a>(text)</p></td>
-<td><p>添加有序列表</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_paragraph_color" title="ricco.util.docx.Docx.add_paragraph_color"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_paragraph_color</span></code></a>(text, rgb)</p></td>
-<td><p>添加自定义颜色的段落</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_paragraph_red" title="ricco.util.docx.Docx.add_paragraph_red"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_paragraph_red</span></code></a>(text)</p></td>
-<td><p>添加红色字体的段落</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_table_from_df" title="ricco.util.docx.Docx.add_table_from_df"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_table_from_df</span></code></a>(df[, newline])</p></td>
-<td><p>将dataframe作为表格写入</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title" title="ricco.util.docx.Docx.add_title"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title</span></code></a>(text, n)</p></td>
-<td><p>添加标题</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title_0" title="ricco.util.docx.Docx.add_title_0"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title_0</span></code></a>(text)</p></td>
-<td><p>添加大标题</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title_1" title="ricco.util.docx.Docx.add_title_1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title_1</span></code></a>(text)</p></td>
-<td><p>添加一级标题</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title_2" title="ricco.util.docx.Docx.add_title_2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title_2</span></code></a>(text)</p></td>
-<td><p>添加二级标题</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title_3" title="ricco.util.docx.Docx.add_title_3"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title_3</span></code></a>(text)</p></td>
-<td><p>添加三级标题</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.add_title_4" title="ricco.util.docx.Docx.add_title_4"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_title_4</span></code></a>(text)</p></td>
-<td><p>添加四级标题</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.save" title="ricco.util.docx.Docx.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a>(file_path)</p></td>
-<td><p>保存文件至word文档</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#ricco.util.docx.Docx.set_default_style" title="ricco.util.docx.Docx.set_default_style"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_default_style</span></code></a>()</p></td>
-<td><p>格式初始化</p></td>
-</tr>
-</tbody>
-</table>
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_bullet_list">
-<span class="sig-name descname"><span class="pre">add_bullet_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_bullet_list" title="链接到此定义。"></a></dt>
-<dd><p>添加无序列表</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_hist_from_data">
-<span class="sig-name descname"><span class="pre">add_hist_from_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_hist_from_data" title="链接到此定义。"></a></dt>
-<dd><p>通过数据生成并添加直方图</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_intense_quote">
-<span class="sig-name descname"><span class="pre">add_intense_quote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_intense_quote" title="链接到此定义。"></a></dt>
-<dd><p>添加高亮段落</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_normal_p">
-<span class="sig-name descname"><span class="pre">add_normal_p</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_normal_p" title="链接到此定义。"></a></dt>
-<dd><p>添加普通段落</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_order_list">
-<span class="sig-name descname"><span class="pre">add_order_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_order_list" title="链接到此定义。"></a></dt>
-<dd><p>添加有序列表</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_paragraph_color">
-<span class="sig-name descname"><span class="pre">add_paragraph_color</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rgb</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_paragraph_color" title="链接到此定义。"></a></dt>
-<dd><p>添加自定义颜色的段落</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_paragraph_red">
-<span class="sig-name descname"><span class="pre">add_paragraph_red</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_paragraph_red" title="链接到此定义。"></a></dt>
-<dd><p>添加红色字体的段落</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_table_from_df">
-<span class="sig-name descname"><span class="pre">add_table_from_df</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">newline</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_table_from_df" title="链接到此定义。"></a></dt>
-<dd><p>将dataframe作为表格写入</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title">
-<span class="sig-name descname"><span class="pre">add_title</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title" title="链接到此定义。"></a></dt>
-<dd><p>添加标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title_0">
-<span class="sig-name descname"><span class="pre">add_title_0</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title_0" title="链接到此定义。"></a></dt>
-<dd><p>添加大标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title_1">
-<span class="sig-name descname"><span class="pre">add_title_1</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title_1" title="链接到此定义。"></a></dt>
-<dd><p>添加一级标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title_2">
-<span class="sig-name descname"><span class="pre">add_title_2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title_2" title="链接到此定义。"></a></dt>
-<dd><p>添加二级标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title_3">
-<span class="sig-name descname"><span class="pre">add_title_3</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title_3" title="链接到此定义。"></a></dt>
-<dd><p>添加三级标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.add_title_4">
-<span class="sig-name descname"><span class="pre">add_title_4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.add_title_4" title="链接到此定义。"></a></dt>
-<dd><p>添加四级标题</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.save">
-<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.save" title="链接到此定义。"></a></dt>
-<dd><p>保存文件至word文档</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="ricco.util.docx.Docx.set_default_style">
-<span class="sig-name descname"><span class="pre">set_default_style</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#ricco.util.docx.Docx.set_default_style" title="链接到此定义。"></a></dt>
-<dd><p>格式初始化</p>
-</dd></dl>
-
 </dd></dl>
 
 </section>
