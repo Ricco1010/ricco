@@ -520,6 +520,27 @@ def test_coord_trans_tables_and_transformer():
     coord_transformer(pd.DataFrame({'a': [1]}), 'wgs84', 'gcj02')
 
 
+def test_duplicated_index_keeps_rows():
+  df = pd.DataFrame({
+    'name': ['a', 'b'],
+    'geometry': ['POINT (121.4 31.2)', 'POINT (116.4 39.9)'],
+  }, index=[0, 0])
+
+  res = coord_transformer(df, 'wgs84', 'gcj02', geometry_format='shapely')
+  assert res['name'].tolist() == ['a', 'b']
+  assert res.index.tolist() == [0, 0]
+  for geom, lnglat in zip(res['geometry'], [(121.4, 31.2), (116.4, 39.9)]):
+    expected = _coord_transform(*lnglat, 'wgs84', 'gcj02')
+    assert (geom.x, geom.y) == pytest.approx(expected)
+
+  for fn in (wkt2lnglat, ensure_lnglat):
+    res = fn(df.copy())
+    assert res['name'].tolist() == ['a', 'b']
+    assert res.index.tolist() == [0, 0]
+    assert res['lng'].tolist() == pytest.approx([121.4, 116.4])
+    assert res['lat'].tolist() == pytest.approx([31.2, 39.9])
+
+
 def test_geometry_format_conversions():
   lngdf = pd.DataFrame({
     'lng': [121.4737, 121.5], 'lat': [31.2304, 31.25],

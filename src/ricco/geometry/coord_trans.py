@@ -239,7 +239,8 @@ def coord_trans_geom(df,
       lambda x: _coord_transform_geometry(x, srs_from, srs_to)
   )
   del df[c_geometry]
-  df = df.join(df_temp[[c_geometry]], how='left')
+  # 按行位置写回，避免索引重复时join产生笛卡尔积
+  df[c_geometry] = df_temp[c_geometry].values
   return shapely2x(df, geometry_format=geometry_format, geometry=c_geometry)
 
 
