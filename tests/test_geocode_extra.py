@@ -4,6 +4,9 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 
+from ricco.geocode import amap
+from ricco.geocode import baidu
+from ricco.geocode import geocode as geocode_mod
 from ricco.geocode import parallel
 from ricco.geocode import request
 from ricco.geocode.amap import address_json as amap_address_json
@@ -134,42 +137,42 @@ def test_amap_address_json_and_place_json():
     'location': f'{_GCJ_LNG},{_GCJ_LAT}',
   }
   addr_js = {'status': '1', 'count': '1', 'geocodes': [addr]}
-  with patch(
-      'ricco.geocode.amap.request_amap_addr',
+  with patch.object(
+      amap, 'request_amap_addr',
       return_value=addr_js) as mock_req:
     assert amap_address_json('张江路123号', '上海', 'k') == addr
   mock_req.assert_called_once_with('张江路123号', '上海', 'k')
 
-  with patch(
-      'ricco.geocode.amap.request_amap_addr',
+  with patch.object(
+      amap, 'request_amap_addr',
       return_value={'status': '1', 'count': '0', 'geocodes': []}):
     assert amap_address_json('张江路123号', '上海', 'k') is None
-  with patch(
-      'ricco.geocode.amap.request_amap_addr',
+  with patch.object(
+      amap, 'request_amap_addr',
       return_value={'status': '0', 'infocode': '10001'}), \
       pytest.warns(UserWarning, match='状态码【10001】'):
     assert amap_address_json('张江路123号', '上海', 'k') is None
-  with patch('ricco.geocode.amap.request_amap_addr') as mock_req:
+  with patch.object(amap, 'request_amap_addr') as mock_req:
     assert amap_address_json(None, '上海', 'k') is None
   assert not mock_req.called
 
   poi = {'name': '张江路123号', 'location': f'{_GCJ_LNG},{_GCJ_LAT}'}
   place_js = {'status': '1', 'count': '2', 'pois': [poi]}
-  with patch(
-      'ricco.geocode.amap.request_amap_place',
+  with patch.object(
+      amap, 'request_amap_place',
       return_value=place_js) as mock_req:
     assert amap_place_json('张江路123号', '上海', 'k') == poi
   mock_req.assert_called_once_with('张江路123号', '上海', 'k')
-  with patch(
-      'ricco.geocode.amap.request_amap_place',
+  with patch.object(
+      amap, 'request_amap_place',
       return_value={'status': '1', 'count': '0', 'pois': []}):
     assert amap_place_json('张江路123号', '上海', 'k') is None
 
 
 def test_amap_get_amap_branches():
   payload = {'result': [{'extra': {'name': 'poi-extra'}}]}
-  with patch(
-      'ricco.geocode.amap.request_mdt',
+  with patch.object(
+      amap, 'request_mdt',
       return_value=_FakeResponse(200, payload)) as mock_req:
     res = get_amap(address='addr', city='city', source='amap', key='k')
   assert res == {'name': 'poi-extra'}
@@ -177,42 +180,42 @@ def test_amap_get_amap_branches():
       address='addr', city='city', source='amap',
       disable_cache=False, with_detail=True, key='k')
 
-  with patch(
-      'ricco.geocode.amap.request_mdt',
+  with patch.object(
+      amap, 'request_mdt',
       return_value=_FakeResponse(200, {'result': []})):
     with pytest.warns(UserWarning):
       assert get_amap(
           address='addr', city='city', source='amap', key='k') is None
 
-  with patch(
-      'ricco.geocode.amap.request_mdt',
-      return_value=_FakeResponse(400)), patch(
-      'ricco.geocode.amap.address_json',
+  with patch.object(
+      amap, 'request_mdt',
+      return_value=_FakeResponse(400)), patch.object(
+      amap, 'address_json',
       return_value='addr-sentinel') as mock_addr:
     res = get_amap(address='addr', city='city', source='amap', key='k')
   assert res == 'addr-sentinel'
   mock_addr.assert_called_once_with(address='addr', city='city', key='k')
 
-  with patch(
-      'ricco.geocode.amap.request_mdt',
-      return_value=_FakeResponse(403)), patch(
-      'ricco.geocode.amap.place_json',
+  with patch.object(
+      amap, 'request_mdt',
+      return_value=_FakeResponse(403)), patch.object(
+      amap, 'place_json',
       return_value='place-sentinel') as mock_place:
     res = get_amap(
         address='addr', city='city', source='amap_poi', key='k')
   assert res == 'place-sentinel'
   mock_place.assert_called_once_with(address='addr', city='city', key='k')
 
-  with patch(
-      'ricco.geocode.amap.request_mdt',
-      return_value=_FakeResponse(500)), patch(
-      'ricco.geocode.amap.address_json', side_effect=_unexpected), patch(
-      'ricco.geocode.amap.place_json', side_effect=_unexpected):
+  with patch.object(
+      amap, 'request_mdt',
+      return_value=_FakeResponse(500)), patch.object(
+      amap, 'address_json', side_effect=_unexpected), patch.object(
+      amap, 'place_json', side_effect=_unexpected):
     with pytest.warns(UserWarning, match='Unexpected status_code：500'):
       assert get_amap(
           address='addr', city='city', source='amap', key='k') is None
 
-  with patch('ricco.geocode.amap.request_mdt') as mock_req:
+  with patch.object(amap, 'request_mdt') as mock_req:
     with pytest.raises(AssertionError):
       get_amap(address='addr', city='city', source='bad', key='k')
   assert not mock_req.called
@@ -223,8 +226,8 @@ def test_amap_get_address_and_place():
     'formatted_address': '上海市浦东新区张江路123号',
     'location': f'{_GCJ_LNG},{_GCJ_LAT}',
   }
-  with patch(
-      'ricco.geocode.amap.get_amap',
+  with patch.object(
+      amap, 'get_amap',
       return_value=addr_fixture) as mock_get:
     res = get_address_amap(
         '上海市浦东新区张江路123号', '上海市', srs='gcj02', key='k')
@@ -239,18 +242,18 @@ def test_amap_get_address_and_place():
     'source': 'amap',
   }
 
-  with patch('ricco.geocode.amap.get_amap', return_value=addr_fixture):
+  with patch.object(amap, 'get_amap', return_value=addr_fixture):
     res_wgs = get_address_amap(
         '上海市浦东新区张江路123号', '上海市', srs='wgs84', key='k')
   assert res_wgs['lng'] == pytest.approx(_WGS_LNG, abs=1e-4)
   assert res_wgs['lat'] == pytest.approx(_WGS_LAT, abs=1e-4)
 
-  with patch('ricco.geocode.amap.get_amap', return_value=None):
+  with patch.object(amap, 'get_amap', return_value=None):
     res_none = get_address_amap('张江路123号', '上海', key='k')
   assert res_none == DEFAULT_RES
   assert res_none is not DEFAULT_RES
 
-  with patch('ricco.geocode.amap.get_amap') as mock_get:
+  with patch.object(amap, 'get_amap') as mock_get:
     with pytest.raises(ValueError, match='请提供高德API Key'):
       get_address_amap('张江路123号', '上海', key=None)
     assert not mock_get.called
@@ -258,8 +261,8 @@ def test_amap_get_address_and_place():
     assert not mock_get.called
 
   poi_fixture = {'name': '张江路123号', 'location': f'{_GCJ_LNG},{_GCJ_LAT}'}
-  with patch(
-      'ricco.geocode.amap.get_amap',
+  with patch.object(
+      amap, 'get_amap',
       return_value=poi_fixture) as mock_get:
     res_poi = get_place_amap('张江路123号', '上海市', srs='gcj02', key='k')
   mock_get.assert_called_once_with(
@@ -271,9 +274,9 @@ def test_amap_get_address_and_place():
     'lat': _GCJ_LAT,
     'source': 'amap_poi',
   }
-  with patch('ricco.geocode.amap.get_amap', return_value=None):
+  with patch.object(amap, 'get_amap', return_value=None):
     assert get_place_amap('张江路123号', '上海', key='k') == DEFAULT_RES
-  with patch('ricco.geocode.amap.get_amap') as mock_get:
+  with patch.object(amap, 'get_amap') as mock_get:
     with pytest.raises(ValueError, match='请提供高德API Key'):
       get_place_amap('张江路123号', '上海', key=None)
     assert not mock_get.called
@@ -285,17 +288,17 @@ def test_baidu_address_json_and_place_json():
     'precise': 1,
     'confidence': 80,
   }
-  with patch(
-      'ricco.geocode.baidu.request_baidu_addr',
+  with patch.object(
+      baidu, 'request_baidu_addr',
       return_value={'status': 0, 'result': result}) as mock_req:
     assert baidu_address_json('张江路123号', '上海', 'k') == result
   mock_req.assert_called_once_with('张江路123号', '上海', 'k')
 
-  with patch(
-      'ricco.geocode.baidu.request_baidu_addr',
+  with patch.object(
+      baidu, 'request_baidu_addr',
       return_value={'status': 1}), pytest.warns(UserWarning):
     assert baidu_address_json('张江路123号', '上海', 'k') is None
-  with patch('ricco.geocode.baidu.request_baidu_addr') as mock_req:
+  with patch.object(baidu, 'request_baidu_addr') as mock_req:
     assert baidu_address_json(None, '上海', 'k') is None
   assert not mock_req.called
 
@@ -303,25 +306,25 @@ def test_baidu_address_json_and_place_json():
     'name': '张江路123号',
     'location': {'lng': '121.478223', 'lat': '31.228458'},
   }
-  with patch(
-      'ricco.geocode.baidu.request_baidu_place',
+  with patch.object(
+      baidu, 'request_baidu_place',
       return_value={'status': 0, 'results': [poi]}) as mock_req:
     assert baidu_place_json('张江路123号', '上海', 'k') == poi
   mock_req.assert_called_once_with('张江路123号', '上海', 'k')
-  with patch(
-      'ricco.geocode.baidu.request_baidu_place',
+  with patch.object(
+      baidu, 'request_baidu_place',
       return_value={'status': 0, 'results': []}):
     assert baidu_place_json('张江路123号', '上海', 'k') is None
-  with patch(
-      'ricco.geocode.baidu.request_baidu_place',
+  with patch.object(
+      baidu, 'request_baidu_place',
       return_value={'status': 1}), pytest.warns(UserWarning):
     assert baidu_place_json('张江路123号', '上海', 'k') is None
 
 
 def test_baidu_get_baidu_branches():
   payload = {'result': [{'extra': {'name': 'poi-extra'}}]}
-  with patch(
-      'ricco.geocode.baidu.request_mdt',
+  with patch.object(
+      baidu, 'request_mdt',
       return_value=_FakeResponse(200, payload)) as mock_req:
     res = get_baidu(address='addr', city='city', source='baidu', key='k')
   assert res == {'name': 'poi-extra'}
@@ -329,35 +332,35 @@ def test_baidu_get_baidu_branches():
       address='addr', city='city', source='baidu',
       disable_cache=False, with_detail=True, key='k')
 
-  with patch(
-      'ricco.geocode.baidu.request_mdt',
-      return_value=_FakeResponse(400)), patch(
-      'ricco.geocode.baidu.address_json',
+  with patch.object(
+      baidu, 'request_mdt',
+      return_value=_FakeResponse(400)), patch.object(
+      baidu, 'address_json',
       return_value='addr-sentinel') as mock_addr:
     res = get_baidu(address='addr', city='city', source='baidu', key='k')
   assert res == 'addr-sentinel'
   mock_addr.assert_called_once_with(address='addr', city='city', key='k')
 
-  with patch(
-      'ricco.geocode.baidu.request_mdt',
-      return_value=_FakeResponse(403)), patch(
-      'ricco.geocode.baidu.place_json',
+  with patch.object(
+      baidu, 'request_mdt',
+      return_value=_FakeResponse(403)), patch.object(
+      baidu, 'place_json',
       return_value='place-sentinel') as mock_place:
     res = get_baidu(
         address='addr', city='city', source='baidu_poi', key='k')
   assert res == 'place-sentinel'
   mock_place.assert_called_once_with(address='addr', city='city', key='k')
 
-  with patch(
-      'ricco.geocode.baidu.request_mdt',
-      return_value=_FakeResponse(500)), patch(
-      'ricco.geocode.baidu.address_json', side_effect=_unexpected), patch(
-      'ricco.geocode.baidu.place_json', side_effect=_unexpected):
+  with patch.object(
+      baidu, 'request_mdt',
+      return_value=_FakeResponse(500)), patch.object(
+      baidu, 'address_json', side_effect=_unexpected), patch.object(
+      baidu, 'place_json', side_effect=_unexpected):
     with pytest.warns(UserWarning, match='Unexpected status_code：500'):
       assert get_baidu(
           address='addr', city='city', source='baidu', key='k') is None
 
-  with patch('ricco.geocode.baidu.request_mdt') as mock_req:
+  with patch.object(baidu, 'request_mdt') as mock_req:
     with pytest.raises(AssertionError):
       get_baidu(address='addr', city='city', source='bad', key='k')
   assert not mock_req.called
@@ -365,8 +368,8 @@ def test_baidu_get_baidu_branches():
 
 def test_baidu_get_address_scores_and_conversion():
   loc = {'lng': str(_GCJ_LNG), 'lat': str(_GCJ_LAT)}
-  with patch(
-      'ricco.geocode.baidu.get_baidu',
+  with patch.object(
+      baidu, 'get_baidu',
       return_value={
         'precise': 1, 'location': loc, 'confidence': 20,
       }) as mock_get:
@@ -379,27 +382,27 @@ def test_baidu_get_address_scores_and_conversion():
   assert res['lat'] == _GCJ_LAT
   assert res['source'] == 'baidu'
 
-  with patch('ricco.geocode.baidu.get_baidu', return_value={
+  with patch.object(baidu, 'get_baidu', return_value={
       'precise': 0, 'comprehension': 85, 'confidence': 20, 'location': loc,
   }):
     res = get_address_baidu('张江路123号', '上海', srs='gcj02', key='k')
   assert res['score'] == 85
-  with patch('ricco.geocode.baidu.get_baidu', return_value={
+  with patch.object(baidu, 'get_baidu', return_value={
       'precise': 0, 'confidence': 70, 'location': loc,
   }):
     res = get_address_baidu('张江路123号', '上海', srs='gcj02', key='k')
   assert res['score'] == 70
 
-  with patch('ricco.geocode.baidu.get_baidu', return_value={
+  with patch.object(baidu, 'get_baidu', return_value={
       'precise': 1, 'location': loc, 'confidence': 20,
   }):
     res_wgs = get_address_baidu('张江路123号', '上海', srs='wgs84', key='k')
   assert res_wgs['lng'] == pytest.approx(_WGS_LNG, abs=1e-4)
   assert res_wgs['lat'] == pytest.approx(_WGS_LAT, abs=1e-4)
 
-  with patch('ricco.geocode.baidu.get_baidu', return_value=None):
+  with patch.object(baidu, 'get_baidu', return_value=None):
     assert get_address_baidu('张江路123号', '上海', key='k') == DEFAULT_RES
-  with patch('ricco.geocode.baidu.get_baidu') as mock_get:
+  with patch.object(baidu, 'get_baidu') as mock_get:
     with pytest.raises(ValueError, match='请提供百度API Key'):
       get_address_baidu('张江路123号', '上海', key=None)
     assert not mock_get.called
@@ -409,8 +412,8 @@ def test_baidu_get_address_scores_and_conversion():
 
 def test_baidu_get_place():
   loc = {'lng': str(_GCJ_LNG), 'lat': str(_GCJ_LAT)}
-  with patch(
-      'ricco.geocode.baidu.get_baidu',
+  with patch.object(
+      baidu, 'get_baidu',
       return_value={'name': '张江路123号', 'location': loc}) as mock_get:
     res = get_place_baidu('张江路123号', '上海市', srs='gcj02', key='k')
   mock_get.assert_called_once_with(
@@ -422,9 +425,9 @@ def test_baidu_get_place():
     'lat': _GCJ_LAT,
     'source': 'baidu_poi',
   }
-  with patch('ricco.geocode.baidu.get_baidu', return_value=None):
+  with patch.object(baidu, 'get_baidu', return_value=None):
     assert get_place_baidu('张江路123号', '上海', key='k') == DEFAULT_RES
-  with patch('ricco.geocode.baidu.get_baidu') as mock_get:
+  with patch.object(baidu, 'get_baidu') as mock_get:
     with pytest.raises(ValueError, match='请提供百度API Key'):
       get_place_baidu('张江路123号', '上海', key=None)
     assert not mock_get.called
@@ -433,13 +436,13 @@ def test_baidu_get_place():
 def test_geocode_routing_and_validation():
   geocode.cache_clear()
   with (
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           return_value='ab') as m_ab,
-    patch('ricco.geocode.geocode.get_place_baidu',
+    patch.object(geocode_mod, 'get_place_baidu',
           return_value='pb') as m_pb,
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           return_value='aa') as m_aa,
-    patch('ricco.geocode.geocode.get_place_amap',
+    patch.object(geocode_mod, 'get_place_amap',
           return_value='pa') as m_pa,
   ):
     res = geocode(
@@ -488,8 +491,8 @@ def test_geocode_routing_and_validation():
           address='r-noka2', city='上海', source='amap_poi',
           key_baidu='kb', key_amap='')
 
-  with patch(
-      'ricco.geocode.geocode.get_address_amap',
+  with patch.object(
+      geocode_mod, 'get_address_amap',
       return_value={'x': 1}) as mock_amap:
     r1 = geocode(
         address='cache-a', city='上海', source='amap',
@@ -505,13 +508,13 @@ def test_geocode_routing_and_validation():
 def test_geocode_best_poi_branches():
   ar_high = _cand('amap-high', 95)
   with (
-    patch('ricco.geocode.geocode.get_place_amap',
+    patch.object(geocode_mod, 'get_place_amap',
           return_value=ar_high) as m_ap,
-    patch('ricco.geocode.geocode.get_place_baidu',
+    patch.object(geocode_mod, 'get_place_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_poi('addr-hi', '上海', 'kb', 'ka')
@@ -521,12 +524,12 @@ def test_geocode_best_poi_branches():
   ar_mid = _cand('amap-mid', 70)
   br_high = _cand('baidu-high', 95)
   with (
-    patch('ricco.geocode.geocode.get_place_amap', return_value=ar_mid),
-    patch('ricco.geocode.geocode.get_place_baidu',
+    patch.object(geocode_mod, 'get_place_amap', return_value=ar_mid),
+    patch.object(geocode_mod, 'get_place_baidu',
           return_value=br_high) as m_bp,
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_poi('addr-br', '上海', 'kb', 'ka')
@@ -536,22 +539,22 @@ def test_geocode_best_poi_branches():
   ar_sig = _cand('amap-sig', 85)
   br_low = _cand('baidu-low', 60)
   with (
-    patch('ricco.geocode.geocode.get_place_amap', return_value=ar_sig),
-    patch('ricco.geocode.geocode.get_place_baidu', return_value=br_low),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_place_amap', return_value=ar_sig),
+    patch.object(geocode_mod, 'get_place_baidu', return_value=br_low),
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_poi('addr-sig', '上海', 'kb', 'ka')
   assert res == ar_sig
 
   with (
-    patch('ricco.geocode.geocode.get_place_amap', return_value=ar_mid),
-    patch('ricco.geocode.geocode.get_place_baidu', return_value=br_low),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_place_amap', return_value=ar_mid),
+    patch.object(geocode_mod, 'get_place_baidu', return_value=br_low),
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_poi('addr-low', '上海', 'kb', 'ka')
@@ -562,11 +565,11 @@ def test_geocode_best_poi_branches():
     'source': 'baidu',
   }
   with (
-    patch('ricco.geocode.geocode.get_place_amap', return_value=ar_mid),
-    patch('ricco.geocode.geocode.get_place_baidu', return_value=br_low),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_place_amap', return_value=ar_mid),
+    patch.object(geocode_mod, 'get_place_baidu', return_value=br_low),
+    patch.object(geocode_mod, 'get_address_baidu',
           return_value=addr_high),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_poi(
@@ -578,11 +581,11 @@ def test_geocode_best_poi_branches():
     'source': 'amap',
   }
   with (
-    patch('ricco.geocode.geocode.get_place_amap', return_value=ar_mid),
-    patch('ricco.geocode.geocode.get_place_baidu', return_value=br_low),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_place_amap', return_value=ar_mid),
+    patch.object(geocode_mod, 'get_place_baidu', return_value=br_low),
+    patch.object(geocode_mod, 'get_address_baidu',
           return_value={'rv': 'x', 'score': 50}),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           return_value=amap_addr) as m_aa,
   ):
     res = geocode_best_poi(
@@ -591,13 +594,13 @@ def test_geocode_best_poi_branches():
   m_aa.assert_called_once_with('addr-geo2', '上海', srs='wgs84', key='ka')
 
   with (
-    patch('ricco.geocode.geocode.get_place_amap',
+    patch.object(geocode_mod, 'get_place_amap',
           side_effect=RuntimeError('boom')),
-    patch('ricco.geocode.geocode.get_place_baidu',
+    patch.object(geocode_mod, 'get_place_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     with pytest.warns(UserWarning, match='结果获取失败'):
@@ -610,9 +613,9 @@ def test_geocode_best_address_branches():
     'rv': 'b', 'score': 95, 'lng': 121.0, 'lat': 31.0, 'source': 'baidu',
   }
   with (
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           return_value=baidu_high),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     res = geocode_best_address('addr-a', '上海', 'kb', 'ka')
@@ -625,9 +628,9 @@ def test_geocode_best_address_branches():
     'rv': 'a', 'score': 80, 'lng': 121.0, 'lat': 31.0, 'source': 'amap',
   }
   with (
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           return_value=baidu_low),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           return_value=amap_res) as m_aa,
   ):
     res = geocode_best_address('addr-b', '上海', 'kb', 'ka')
@@ -635,9 +638,9 @@ def test_geocode_best_address_branches():
   m_aa.assert_called_once_with('addr-b', '上海', srs='wgs84', key='ka')
 
   with (
-    patch('ricco.geocode.geocode.get_address_baidu',
+    patch.object(geocode_mod, 'get_address_baidu',
           side_effect=RuntimeError('boom')),
-    patch('ricco.geocode.geocode.get_address_amap',
+    patch.object(geocode_mod, 'get_address_amap',
           side_effect=_unexpected),
   ):
     with pytest.warns(UserWarning, match='结果获取失败'):
@@ -648,9 +651,9 @@ def test_geocode_best_address_branches():
 def test_geocode_best_routing_and_assert():
   geocode_best.cache_clear()
   with (
-    patch('ricco.geocode.geocode.geocode_best_poi',
+    patch.object(geocode_mod, 'geocode_best_poi',
           return_value='poi-res') as m_poi,
-    patch('ricco.geocode.geocode.geocode_best_address',
+    patch.object(geocode_mod, 'geocode_best_address',
           side_effect=_unexpected),
   ):
     res = geocode_best(
@@ -662,9 +665,9 @@ def test_geocode_best_routing_and_assert():
       key_baidu='kb', key_amap='ka')
 
   with (
-    patch('ricco.geocode.geocode.geocode_best_poi',
+    patch.object(geocode_mod, 'geocode_best_poi',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.geocode_best_address',
+    patch.object(geocode_mod, 'geocode_best_address',
           return_value='addr-res') as m_addr,
   ):
     res = geocode_best(
@@ -674,9 +677,9 @@ def test_geocode_best_routing_and_assert():
       'addr-addr', '上海', srs='gcj02', key_baidu='kb', key_amap='ka')
 
   with (
-    patch('ricco.geocode.geocode.geocode_best_poi',
+    patch.object(geocode_mod, 'geocode_best_poi',
           side_effect=_unexpected),
-    patch('ricco.geocode.geocode.geocode_best_address',
+    patch.object(geocode_mod, 'geocode_best_address',
           side_effect=_unexpected),
   ):
     with pytest.raises(
@@ -694,8 +697,8 @@ def test_geocode_df_fills_missing_and_skips_existing():
   }, index=[10, 20, 30])
 
   calls = []
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_fake_geocode_best(calls)) as mock_best:
     res = geocode_df(
         df, by='addr', city='上海', address_type='address',
@@ -724,8 +727,8 @@ def test_geocode_df_fills_missing_and_skips_existing():
   assert pd.isna(df.loc[10, 'lng'])
 
   calls_all = []
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_fake_geocode_best(calls_all)):
     res_all = geocode_df(
         df, by='addr', city='上海', address_type='address',
@@ -736,8 +739,8 @@ def test_geocode_df_fills_missing_and_skips_existing():
   assert res_all.loc[20, 'rv'] == 'rv-addr2'
 
   calls_no_detail = []
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_fake_geocode_best(calls_no_detail)):
     res_no_detail = geocode_df(
         df, by='addr', city='上海', address_type='address',
@@ -755,8 +758,8 @@ def test_geocode_df_city_list_and_validation():
     'lat': [None, None],
   })
   calls = []
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_fake_geocode_best(calls)):
     res = geocode_df(
         dfc, by='addr', city=['city'], address_type='poi',
@@ -767,8 +770,8 @@ def test_geocode_df_city_list_and_validation():
   assert res['lng'].tolist() == [122.0, 123.0]
   assert res['lat'].tolist() == [32.0, 33.0]
 
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_unexpected):
     with pytest.raises(
         AssertionError, match='address_type可选参数为poi或address'):
@@ -788,8 +791,8 @@ def test_geocode_df_city_list_and_validation():
           key_baidu='kb', key_amap='ka', progress_bar=False)
 
   calls_warn = []
-  with patch(
-      'ricco.geocode.geocode.geocode_best',
+  with patch.object(
+      geocode_mod, 'geocode_best',
       side_effect=_fake_geocode_best(calls_warn)):
     with pytest.warns(UserWarning, match='无效的城市名称'):
       res_warn = geocode_df(

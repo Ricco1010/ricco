@@ -51,7 +51,7 @@ cd doc && make html   # needs .[docs]
 - `src/ricco/resource/` — bundled data (`bd_region.csv`, `postcode.csv`, `stopwords.txt`) and lookup tables; resource files are located with `resource_path()` (`os.path.join(__path__[0], filename)`).
 - `tests/` — plain offline pytest tests (24 files, 222 tests at baseline; network modules are tested with mocks).
 - `doc/` — Sphinx docs (`doc/source/*.rst`, `conf.py`).
-- `.github/workflows/` — `pytest.yml` (push; ruff lint is blocking), `doc_deploy.yml` (push to `master` → gh-pages), `to_pypi.yml` (GitHub release → PyPI Trusted Publishing/OIDC, Python 3.13 pinned).
+- `.github/workflows/` — `pytest.yml` (push + pull_request; ruff lint is blocking), `doc_deploy.yml` (push to `master` → gh-pages; job `contents: write`), `to_pypi.yml` (GitHub release → PyPI Trusted Publishing/OIDC, Python 3.13 pinned; job `contents: read` + `id-token: write`). Actions: `actions/checkout@v7`, `actions/setup-python@v7`, `peaceiris/actions-gh-pages@v4`, `pypa/gh-action-pypi-publish@release/v1`.
 
 ## Key Conventions
 
@@ -62,7 +62,7 @@ cd doc && make html   # needs .[docs]
 - **Style**: single quotes, Chinese docstrings/comments, plain `pytest` functions with direct asserts (no fixture framework).
 - **Version**: `__version__ = '3.0.0'` in `src/ricco/__init__.py` is the single source; `bump2version` syncs `doc/source/conf.py` (`release`) and commits locally (`commit = True`, `tag = False`).
 - **Dependencies**: declared in `pyproject.toml`; `requires-python = ">=3.10,<3.14"`; `pandas>=1.5,<3`; `shapely>=2.0`; build requires `setuptools>=77` (SPDX `license = "MIT"`, `LICENSE` at repo root).
-- **CI**: push runs blocking `ruff check src/ricco/` and pytest on Ubuntu with Python 3.10–3.13 after apt-installing `libgdal-dev gdal-bin`. PyPI publish happens on a published GitHub release via `pypa/gh-action-pypi-publish` (OIDC Trusted Publishing; no PyPI password secrets — requires a Trusted Publisher configured on PyPI for owner `Ricco1010`, repo `ricco`, workflow `to_pypi.yml`).
+- **CI**: push and pull_request run blocking `ruff check src/ricco/` and pytest on Ubuntu with Python 3.10–3.13 after apt-installing `libgdal-dev gdal-bin`. PyPI publish happens on a published GitHub release via `pypa/gh-action-pypi-publish` (OIDC Trusted Publishing; no PyPI password secrets — requires a Trusted Publisher configured on PyPI for owner `Ricco1010`, repo `ricco`, workflow `to_pypi.yml`).
 
 ## Gotchas
 
@@ -79,3 +79,4 @@ cd doc && make html   # needs .[docs]
 - `IdGenerator` (`src/ricco/util/id_generator.py`) is thread-safe: class-level lock and per-`(datacenter_id, worker_id)` shared state, no sleep-based dedupe.
 - `util.os.ensure_dir` keeps `/` for paths containing `/` (OSS keys such as `oss:///...`) and otherwise appends `os.sep`; `protect_dir` guards Unix/macOS and Windows system directories and drive roots.
 - `geometry/topology.py` and `geometry/df.py` use `shapely.STRtree` for topology checks, overlap info, and `get_neighbors`; `topology._fix_topology` sorts STRtree partners by positional ascending order to match the legacy `combinations` order.
+- `ricco.geocode` is both a subpackage and the top-level `geocode()` function re-exported in `src/ricco/__init__.py`, so `getattr(ricco, 'geocode')` returns the function (Python 3.10's `unittest.mock` string-path resolution fails on `patch('ricco.geocode.<module>.<attr>')`). In tests, patch module attributes with `patch.object(module, 'attr')` instead of `ricco.geocode.*` string paths.
