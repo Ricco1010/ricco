@@ -150,7 +150,7 @@ def convert_date(df: pd.DataFrame,
     if mode == 'first':
       df[c] = df[c].apply(lambda x: x.replace(day=1))
     else:
-      df[c] = to_datetime(df[c], format='%Y%m') + MonthEnd(1)
+      df[c] = df[c] + MonthEnd(0)
     df[c] = df[c].apply(trans)
   return df
 
@@ -453,7 +453,9 @@ def expand_graph(df: pd.DataFrame,
   if c_info:
     c_info = ensure_list(c_info)
     for level_type in df_base[c_level_type].unique():
-      df_level = df_base[[c_key, *c_info]]
+      df_level = df_base.loc[
+        df_base[c_level_type] == level_type, [c_key, *c_info]
+      ].copy()
       df_level.columns = [f'{level_type}_{c}' for c in df_level]
       if f'{level_type}_{c_key}' in df_level:
         df = df.merge(df_level, on=f'{level_type}_{c_key}', how='left')

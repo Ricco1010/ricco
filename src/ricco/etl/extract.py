@@ -3,7 +3,7 @@ import json
 import logging
 import os
 import sys
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 import geopandas as gpd
 import pandas as pd
@@ -395,7 +395,8 @@ def read_oss(file_path, access_key, secret_key, columns=None, nrows=None,
       access_key=access_key,
       secret_key=secret_key
   )
-  with NamedTemporaryFile(suffix=ext) as _temp:
-    _oss.download(file_path, _temp.name, overwrite=True)
-    df = rdf(_temp.name, encoding=encoding, nrows=nrows, columns=columns)
+  with TemporaryDirectory() as tmpdir:
+    _temp_path = os.path.join(tmpdir, f'temp{ext}')
+    _oss.download(file_path, _temp_path, overwrite=True)
+    df = rdf(_temp_path, encoding=encoding, nrows=nrows, columns=columns)
   return df

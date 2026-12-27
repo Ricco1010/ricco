@@ -160,9 +160,11 @@ def file_to_x(filepath, to_ext,
     return
   if ex == to_ext:
     ensure_dirpath_exist(to_file_path)
-    shutil.copyfile(filepath, to_file_path)
-  to_file(rdf(filepath, dtype=str), to_file_path, log=log, **kwargs)
-  if delete:
+    if os.path.abspath(filepath) != os.path.abspath(to_file_path):
+      shutil.copyfile(filepath, to_file_path)
+  else:
+    to_file(rdf(filepath, dtype=str), to_file_path, log=log, **kwargs)
+  if delete and os.path.abspath(filepath) != os.path.abspath(to_file_path):
     os.remove(filepath)
     warn_(f'Deleted: {filepath}', log, 'logging')
 

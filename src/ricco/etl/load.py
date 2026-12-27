@@ -1,7 +1,7 @@
 import csv
 import os
 import warnings
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 from shapely.geometry.base import BaseGeometry
@@ -163,6 +163,7 @@ def to_oss(df: pd.DataFrame, filepath, access_key, secret_key, encoding=None):
       access_key=access_key,
       secret_key=secret_key
   )
-  with NamedTemporaryFile(suffix=ext) as _temp:
-    to_file(df, _temp.name, encoding=encoding)
-    _oss.upload(_temp.name, filepath, overwrite=True)
+  with TemporaryDirectory() as tmpdir:
+    _temp_path = os.path.join(tmpdir, f'temp{ext}')
+    to_file(df, _temp_path, encoding=encoding)
+    _oss.upload(_temp_path, filepath, overwrite=True)

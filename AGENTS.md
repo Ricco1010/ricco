@@ -11,7 +11,7 @@ pip install -e ".[test]"
 - Requires Python `>=3.10,<3.14`; CI tests 3.10–3.13. On Linux, GDAL system packages are needed (`sudo apt-get install -y libgdal-dev gdal-bin`).
 - A project-local `.venv` (CPython 3.13, created with `uv`, `.[test]` installed) already exists on this machine; it is gitignored. Windows: `.venv/Scripts/python.exe`; elsewhere: `.venv/bin/python`.
 - `src/` layout — install the package (editable) before importing `ricco`.
-- Extras: `test` (pylint, pytest, pytest-cov, ruff), `docs` (Sphinx stack), `dev` (bump2version, devpi).
+- Extras: `test` (pylint, pytest, pytest-cov, ruff), `docs` (Sphinx stack), `dev` (bump2version, devpi), `oss` (oss2), `sftp` (paramiko).
 
 ## Commands
 
@@ -69,7 +69,7 @@ cd doc && make html   # needs .[docs]
 - `src/ricco/local.py` (the author's personal local dataset config) was removed from the repo and is now gitignored (`.gitignore`: `src/ricco/local.py`); never commit personal local config. If a local file is added back, don't import it from `src/ricco/__init__.py`.
 - `import ricco` eagerly imports nearly all submodules (pandas, geopandas, shapely, pandarallel, ...), so it is heavy; keep new top-level imports light and side-effect-free.
 - `src/ricco/geometry/topology.py:16` calls `warnings.filterwarnings('ignore', category=ShapelyDeprecationWarning)` at import time, mutating global warning filters.
-- `oss2` (`src/ricco/fs/oss.py:30`) and `paramiko` (`src/ricco/fs/sftp.py:16`) are imported lazily inside functions and are NOT declared in `pyproject.toml`; install them manually to use OSS/SFTP.
+- `oss2` (`src/ricco/fs/oss.py`) and `paramiko` (`src/ricco/fs/sftp.py`) are imported lazily inside functions and declared as optional extras (`ricco[oss]`, `ricco[sftp]`); install them to use OSS/SFTP (`import ricco` works without them).
 - Bundled data: `.gitignore` ignores `src/ricco/*/*.csv` except `resource/bd_region.csv` and `resource/postcode.csv` (`stopwords.txt` is whitelisted). New bundled data needs a `.gitignore` exception and a `[tool.setuptools.package-data]` entry.
 - Baseline: 100 tests pass (~7 warnings); `ruff check src/ricco/` reports 58 pre-existing errors (6 auto-fixable) and CI lint is non-blocking. Do not mix broad lint cleanup into functional changes.
 - `pandas 3.x` is outside the declared range, and `src/ricco/util/dt.py:13` imports the private `pandas._libs.tslibs.parsing.DateParseError` — pandas upgrades are risky.

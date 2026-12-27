@@ -1,3 +1,4 @@
+import inspect
 import time
 import warnings
 from functools import wraps
@@ -96,15 +97,28 @@ def check_null(default_rv=None):
   return _check_null
 
 
+def _first_arg(func, args, kwargs):
+  """获取函数第一个参数的值，支持位置参数和关键字参数调用"""
+  if args:
+    return args[0]
+  if not kwargs:
+    raise ValueError('No args or kwargs')
+  for name in inspect.signature(func).parameters:
+    if name in kwargs:
+      return kwargs[name]
+  return next(iter(kwargs.values()))
+
+
 def check_str(func):
   """检查第一个参数是否是字符串，若非字符串则警告并返回空值"""
 
   @wraps(func)
   def wrapper(*args, **kwargs):
-    if is_empty(args[0]):
+    value = _first_arg(func, args, kwargs)
+    if is_empty(value):
       return
-    if not isinstance(args[0], str):
-      warnings.warn(f'类型不是字符串:【{args[0]}】')
+    if not isinstance(value, str):
+      warnings.warn(f'类型不是字符串:【{value}】')
       return
     return func(*args, **kwargs)
 
@@ -116,10 +130,11 @@ def check_shapely(func):
 
   @wraps(func)
   def wrapper(*args, **kwargs):
-    if is_empty(args[0]):
+    value = _first_arg(func, args, kwargs)
+    if is_empty(value):
       return
-    if not isinstance(args[0], BaseGeometry):
-      warnings.warn(f'输入值不是shapely格式:【{args[0]}】')
+    if not isinstance(value, BaseGeometry):
+      warnings.warn(f'输入值不是shapely格式:【{value}】')
       return
     return func(*args, **kwargs)
 

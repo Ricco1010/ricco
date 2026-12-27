@@ -287,15 +287,13 @@ class DT2:
   @property
   def first_day_of_this_month(self):
     """本月第一天"""
-    self.date = self.date.replace(day=1)
-    return self
+    return DT2(self.date.replace(day=1))
 
   @property
   def last_day_of_this_month(self):
     """本月最后一天"""
-    self.date = self.date_move(months=1).get().replace(day=1) + relativedelta(
-        days=-1)
-    return self
+    return DT2(
+        self.date.replace(day=1) + relativedelta(months=1, days=-1))
 
   @property
   def day_half_year_ago(self):
@@ -306,15 +304,12 @@ class DT2:
   def monday_of_this_week(self):
     """本周的星期一"""
     weekday = self.date.isoweekday()
-    if weekday == 1:
-      return self
-    self.date = self.date - dt.timedelta(weekday - 1)
-    return self
+    return DT2(self.date - dt.timedelta(weekday - 1))
 
   def date_move(self, years=0, months=0, days=0):
     """移动任意年/月/日后的日期，移动数量为正数表示向后移动，负数表示向前移动"""
-    self.date = self.date + relativedelta(years=years, months=months, days=days)
-    return self
+    return DT2(
+        self.date + relativedelta(years=years, months=months, days=days))
 
   def get(self, format=None):
     """指定format，输出符合format格式的字符串，否则输出datetime.date类实例"""

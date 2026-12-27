@@ -66,6 +66,12 @@ dev = [
     "bump2version",
     "devpi",
 ]
+oss = [
+    "oss2",
+]
+sftp = [
+    "paramiko",
+]
 
 [project.urls]
 Homepage = "https://github.com/Ricco1010/ricco"
