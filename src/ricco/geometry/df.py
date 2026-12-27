@@ -196,9 +196,9 @@ def shapely2lnglat(df,
   df_temp = shapely2central_shapely(
       df[[geometry]], geometry=geometry, within=within
   )
-  df_temp[lng] = df_temp.geometry.x
-  df_temp[lat] = df_temp.geometry.y
-  df = df.join(df_temp[[lng, lat]])
+  # 按行位置写回，避免索引重复时join产生笛卡尔积
+  df.insert(df.shape[1], lng, df_temp.geometry.x.values)
+  df.insert(df.shape[1], lat, df_temp.geometry.y.values)
   if delete:
     del df[geometry]
   return df
@@ -478,7 +478,10 @@ def ensure_lnglat(df, lng='lng', lat='lat', geometry='geometry'):
   if geometry in df:
     df_temp = auto2shapely(df[[geometry]])
     df_temp = shapely2lnglat(df_temp, within=True)
-    return df.join(df_temp[[lng, lat]])
+    df = df.copy()
+    df.insert(df.shape[1], lng, df_temp[lng].values)
+    df.insert(df.shape[1], lat, df_temp[lat].values)
+    return df
   raise AssertionError('无可转为经纬度的列')
 
 
