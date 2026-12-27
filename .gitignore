@@ -44,6 +44,7 @@ venv/
 
 local
 src/ricco/local/
+src/ricco/local.py
 
 #files
 src/ricco/*/*.csv
